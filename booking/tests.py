@@ -3,7 +3,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from html import unescape
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -805,7 +805,7 @@ class FreshInstallTests(Base):
                 self.client.logout()
                 self.assertEqual(self.google_login(email, asked).url, expected)
 
-    def test_staff_cannot_use_the_booking_pages(self):
+    def test_staff_can_look_but_not_book(self):
         self.google_login("owner@example.com")
         service = Service.objects.create(name_en="Massage", duration_minutes=60, price=5)
         owner = User.objects.get()
@@ -815,21 +815,36 @@ class FreshInstallTests(Base):
             room=Room.objects.create(name="Red"),
             start=at(9),
         )
+        service.rooms.add(appointment.room)
+        WorkingHours.objects.create(weekdays=ALL_DAYS, opens=time(9), closes=time(12))
+        confirm_url = reverse("confirm", args=[service.pk])
+        pages = reverse("home"), reverse("choose_time", args=[service.pk])
+        for url in pages:
+            page = self.client.get(url)
+            self.assertContains(page, '<span class="time">')
+            self.assertContains(page, 'class="button" href="/admin/"')
+            self.assertNotContains(page, confirm_url)
         for url in (
-            reverse("home"),
-            reverse("choose_time", args=[service.pk]),
-            reverse("confirm", args=[service.pk]),
+            confirm_url,
+            f"{confirm_url}?{urlencode({'start': at(11).isoformat()})}",
             reverse("appointments"),
             reverse("cancel", args=[appointment.uid]),
         ):
             with self.subTest(url=url):
                 self.assertRedirects(self.client.get(url), reverse("admin:index"))
-        self.client.post(reverse("cancel", args=[appointment.uid]))
+                self.client.post(url)
         appointment.refresh_from_db()
         self.assertEqual(appointment.status, "confirmed")
-        self.assertNotContains(self.client.get(reverse("admin:index")), "Ver el sitio")
+        self.assertEqual(Appointment.objects.count(), 1)
+        page = self.client.get(reverse("admin:index"))
+        self.assertContains(page, "Ver el sitio")
+        menu = page.context["sidebar_navigation"][0]["items"]
+        self.assertEqual([item["active"] for item in menu], [True, False, False, False])
         self.client.logout()
-        self.assertEqual(self.client.get("/").status_code, 200)
+        for url in pages:
+            page = self.client.get(url)
+            self.assertContains(page, confirm_url)
+            self.assertNotContains(page, "/admin/")
 
     def test_password_is_optional(self):
         url = reverse("admin:login")

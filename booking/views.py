@@ -59,7 +59,7 @@ def change_password(request):
 
 
 def for_customers(view):
-    """Staff book and change appointments in the admin."""
+    """Staff can look at the site, but book and change appointments in the admin."""
 
     @wraps(view)
     def wrapper(request, *args, **kwargs):
@@ -94,7 +94,6 @@ def _limit_reached(request):
 
 
 @require_safe
-@for_customers
 def home(request):
     if not request.user.is_authenticated and fresh_install():
         return redirect("account_login")
@@ -112,7 +111,6 @@ def home(request):
 
 
 @require_safe
-@for_customers
 def choose_time(request, service_id):
     service = get_object_or_404(_bookable(), pk=service_id)
     today = timezone.localdate()

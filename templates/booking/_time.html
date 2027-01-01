@@ -1,1 +1,1 @@
-<a class="time" href="{% url 'confirm' service.pk %}?start={{ start|date:'c'|urlencode:'' }}">{{ start|time:"H:i" }}</a>
+{% if user.is_staff %}<span class="time">{{ start|time:"H:i" }}</span>{% else %}<a class="time" href="{% url 'confirm' service.pk %}?start={{ start|date:'c'|urlencode:'' }}">{{ start|time:"H:i" }}</a>{% endif %}

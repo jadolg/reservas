@@ -203,8 +203,6 @@ UNFOLD = {
             "href": lambda request: static("booking/touch-icon.png"),
         },
     ],
-    # The site is for customers and sends staff back to the admin.
-    "SITE_URL": lambda request: None if request.user.is_staff else "/",
     "SHOW_LANGUAGES": "booking.admin.show_languages",
     "LANGUAGES": {"navigation": "booking.admin.languages"},
     "LOGIN": {"form": "booking.forms.StaffLoginForm"},
@@ -237,6 +235,13 @@ UNFOLD = {
                     },
                     _nav(_("Appointments"), "event", "appointment", **PENDING),
                     _nav(_("Customers"), "group", "user"),
+                    {
+                        "title": _("View site"),
+                        "icon": "visibility",
+                        "link": reverse_lazy("home"),
+                        # Otherwise always, because every address starts like it.
+                        "active": lambda request: False,
+                    },
                 ]
             },
             {
