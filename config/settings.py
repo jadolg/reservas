@@ -192,6 +192,8 @@ UNFOLD = {
     "SITE_TITLE": _("Bookings"),
     "SITE_HEADER": _("Bookings"),
     "SITE_SYMBOL": "calendar_month",
+    # The site is for customers and sends staff back to the admin.
+    "SITE_URL": lambda request: None if request.user.is_staff else "/",
     "SHOW_LANGUAGES": "booking.admin.show_languages",
     "LANGUAGES": {"navigation": "booking.admin.languages"},
     "LOGIN": {"form": "booking.forms.StaffLoginForm"},

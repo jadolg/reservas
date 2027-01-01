@@ -1,6 +1,7 @@
 import secrets
 from calendar import Calendar
 from datetime import date, datetime, timedelta
+from functools import wraps
 
 from django.conf import settings
 from django.contrib import admin, messages
@@ -57,6 +58,18 @@ def change_password(request):
     )(request)
 
 
+def for_customers(view):
+    """Staff book and change appointments in the admin."""
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if request.user.is_staff:
+            return redirect("admin:index")
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+
 def _bookable():
     return Service.objects.filter(active=True, rooms__active=True).distinct()
 
@@ -81,6 +94,7 @@ def _limit_reached(request):
 
 
 @require_safe
+@for_customers
 def home(request):
     if not request.user.is_authenticated and fresh_install():
         return redirect("account_login")
@@ -98,6 +112,7 @@ def home(request):
 
 
 @require_safe
+@for_customers
 def choose_time(request, service_id):
     service = get_object_or_404(_bookable(), pk=service_id)
     today = timezone.localdate()
@@ -139,6 +154,7 @@ def choose_time(request, service_id):
 
 
 @login_required
+@for_customers
 def confirm(request, service_id):
     service = get_object_or_404(_bookable(), pk=service_id)
     try:
@@ -194,6 +210,7 @@ def confirm(request, service_id):
 
 @login_required
 @require_safe
+@for_customers
 def appointments(request):
     mine = request.user.appointments.select_related("service", "room")
     now = timezone.now()
@@ -210,6 +227,7 @@ def appointments(request):
 
 
 @login_required
+@for_customers
 @transaction.atomic
 def cancel(request, uid):
     # Locked, so that a change made by the manager meanwhile is not overwritten.

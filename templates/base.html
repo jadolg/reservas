@@ -19,8 +19,7 @@
     <nav class="account-nav" aria-label="{% translate 'Account' %}">
       {% if user.is_authenticated %}
         <p class="user">{% if user.get_full_name %}<strong>{{ user.get_full_name }}</strong> {% endif %}<span>{{ user.email }}</span></p>
-        {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% translate "Administration" %}</a>{% endif %}
-        <a href="{% url 'appointments' %}">{% translate "My appointments" %}</a>
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% translate "Administration" %}</a>{% else %}<a href="{% url 'appointments' %}">{% translate "My appointments" %}</a>{% endif %}
         <a href="{% url 'account_logout' %}">{% translate "Sign out" %}</a>
       {% else %}
         <a href="{% url 'account_login' %}">{% translate "Sign in" %}</a>

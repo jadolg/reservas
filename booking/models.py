@@ -107,8 +107,6 @@ class User(AbstractUser):
     @property
     def booking_limit(self):
         """How many upcoming appointments they can book online. 0 is no limit."""
-        if self.is_staff:
-            return 0
         if self.max_upcoming is None:
             return Business.get().max_upcoming
         return self.max_upcoming
