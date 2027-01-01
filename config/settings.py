@@ -192,6 +192,17 @@ UNFOLD = {
     "SITE_TITLE": _("Bookings"),
     "SITE_HEADER": _("Bookings"),
     "SITE_SYMBOL": "calendar_month",
+    "SITE_FAVICONS": [
+        {
+            "rel": "icon",
+            "type": "image/svg+xml",
+            "href": lambda request: static("booking/favicon.svg"),
+        },
+        {
+            "rel": "apple-touch-icon",
+            "href": lambda request: static("booking/touch-icon.png"),
+        },
+    ],
     # The site is for customers and sends staff back to the admin.
     "SITE_URL": lambda request: None if request.user.is_staff else "/",
     "SHOW_LANGUAGES": "booking.admin.show_languages",
