@@ -1,7 +1,6 @@
 import secrets
 from calendar import Calendar
 from datetime import date, timedelta
-from decimal import Decimal
 from functools import partial
 
 from allauth.account.models import EmailAddress
@@ -21,7 +20,7 @@ from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.dates import MONTHS
 from django.utils.dateparse import parse_datetime
-from django.utils.formats import date_format, localize
+from django.utils.formats import date_format, localize, number_format
 from django.utils.html import format_html, format_html_join
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import mark_safe
@@ -110,9 +109,12 @@ def failed_messages(request):
 
 
 def total_price(appointments):
-    """For example "120.00 EUR, 50.00 USD". Nothing is converted."""
-    totals = appointments.order_by("currency").values("currency").annotate(Sum("price"))
-    return ", ".join(f"{localize(t['price__sum'])} {t['currency']}" for t in totals)
+    """One (amount, currency) for each currency. Nothing is converted."""
+    totals = appointments.order_by("currency").values_list("currency")
+    return [
+        (number_format(amount, 2, force_grouping=True), currency)
+        for currency, amount in totals.annotate(Sum("price"))
+    ]
 
 
 def dashboard(request, context):
@@ -176,7 +178,7 @@ def dashboard(request, context):
                     start__month=day.month,
                 )
             )
-            or f"{localize(Decimal('0.00'))} {business.currency}"
+            or [(number_format(0, 2), business.currency)]
         ),
         steps=steps,
         setup_done=all(done for _title, _url, done in steps),
@@ -555,7 +557,11 @@ class CustomerAdmin(EnabledUserLanguages, CancelsAppointments, ModelAdmin):
                 (_("No-shows"), confirmed.filter(no_show=True).count()),
                 (_("Cancellations"), rows.filter(status="cancelled").count()),
                 (_("Rejections"), rows.filter(status="declined").count()),
-                (_("Spent"), total_price(visits) or "–"),
+                (
+                    _("Spent"),
+                    format_html_join(mark_safe("<br>"), "{} {}", total_price(visits))
+                    or "–",
+                ),
                 (_("Last visit"), last and short_date(last.start)),
                 (_("Customer since"), short_date(customer.date_joined)),
             ],

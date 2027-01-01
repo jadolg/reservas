@@ -62,7 +62,7 @@
             <h3 class="text-important">{% translate "Potential revenue" %}, {{ day|date:"YEAR_MONTH_FORMAT" }}</h3>
             {% translate "Confirmed appointments of the whole month, without no-shows." %}
           </div>
-          <b class="text-important">{{ revenue }}</b>
+          <ul>{% for amount, currency in revenue %}<li><b class="text-important">{{ amount }}</b> {{ currency }}</li>{% endfor %}</ul>
         </header>
       </section>
     {% endif %}
