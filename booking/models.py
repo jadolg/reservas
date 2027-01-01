@@ -64,6 +64,12 @@ class User(AbstractUser):
         default=False,
         help_text=_("Every booking of this customer waits until you confirm it."),
     )
+    max_upcoming = models.PositiveSmallIntegerField(
+        _("maximum upcoming appointments"),
+        null=True,
+        blank=True,
+        help_text=_("Leave empty to use the limit of the business. 0 for no limit."),
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -93,6 +99,25 @@ class User(AbstractUser):
                 primary=True,
                 defaults={"email": self.email, "verified": True},
             )
+
+    @property
+    def booking_limit(self):
+        """How many upcoming appointments they can book online. 0 is no limit."""
+        if self.is_staff:
+            return 0
+        if self.max_upcoming is None:
+            return Business.get().max_upcoming
+        return self.max_upcoming
+
+    @property
+    def at_booking_limit(self):
+        limit = self.booking_limit
+        upcoming = self.appointments.filter(
+            booked_online=True,
+            status__in=Appointment.ACTIVE,
+            end__gte=timezone.now(),
+        )
+        return bool(limit) and upcoming.count() >= limit
 
     def __str__(self):
         name = self.get_full_name()
@@ -177,6 +202,15 @@ class Business(models.Model):
         _("cancellation notice"),
         default=24,
         help_text=_("Customers can cancel online until this many hours before."),
+    )
+    max_upcoming = models.PositiveSmallIntegerField(
+        _("upcoming appointments per customer"),
+        default=3,
+        help_text=_(
+            "How many a customer can have booked online at the same time, requests "
+            "included. 0 for no limit. Each customer can differ. Appointments that "
+            "you create do not count."
+        ),
     )
     requests_hold_time = models.BooleanField(
         _("requests reserve the time"),
@@ -521,6 +555,8 @@ class Appointment(models.Model):
     # Whether the room is taken and the calendar has an event. Kept here, so that
     # a change of the settings does not break what a customer was told.
     holds_time = models.BooleanField(default=True, editable=False)
+    # Only these count for the limit of the customer.
+    booked_online = models.BooleanField(default=False, editable=False)
     no_show = models.BooleanField(_("did not show up"), default=False, editable=False)
     # Where its event is, to remove it from there when the calendar changes.
     event_calendar = models.CharField(max_length=255, blank=True, editable=False)

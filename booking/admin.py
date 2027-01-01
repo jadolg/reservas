@@ -163,6 +163,7 @@ class BusinessAdmin(ModelAdmin, TabbedTranslationAdmin):
                     "booking_notice_hours",
                     "booking_window_days",
                     "cancel_notice_hours",
+                    "max_upcoming",
                     "requests_hold_time",
                 ]
             },
@@ -395,7 +396,13 @@ class CustomerAdmin(CancelsAppointments, ModelAdmin):
         )
 
     def get_fields(self, request, obj=None):
-        fields = ["email", ("first_name", "last_name"), "language", "requires_approval"]
+        fields = [
+            "email",
+            ("first_name", "last_name"),
+            "language",
+            "requires_approval",
+            "max_upcoming",
+        ]
         if obj:
             fields.append("blocked")
             if request.user.is_superuser:

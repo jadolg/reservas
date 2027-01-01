@@ -20,7 +20,7 @@ from .forms import BookingForm, SetPasswordForm
 from .gcal import CalendarError
 from .models import Appointment, Business, Service, User
 from .notifications import notify_manager
-from .slots import SlotTaken, book, free_slots
+from .slots import LimitReached, SlotTaken, book, free_slots
 
 # On the home page: how far to look for free times and how many to show.
 DAYS_PREVIEWED = 14
@@ -66,6 +66,18 @@ def _calendar_error(request):
         request,
         _("We cannot check free times at the moment. Please try again in a few minutes."),
     )
+
+
+def _limit_reached(request):
+    messages.error(
+        request,
+        _(
+            "Your limit of upcoming appointments is %(limit)s. Cancel one or contact "
+            "us to book another."
+        )
+        % {"limit": request.user.booking_limit},
+    )
+    return redirect("appointments")
 
 
 @require_safe
@@ -138,6 +150,8 @@ def confirm(request, service_id):
     window = timedelta(days=Business.get().booking_window_days + 1)
     if not timezone.now() < start < timezone.now() + window:
         return redirect("choose_time", service.pk)
+    if request.method != "POST" and request.user.at_booking_limit:
+        return _limit_reached(request)
     form = BookingForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         if request.user.language != get_language():
@@ -153,6 +167,8 @@ def confirm(request, service_id):
             )
             url = reverse("choose_time", args=[service.pk])
             return redirect(f"{url}?day={timezone.localdate(start)}")
+        except LimitReached:
+            return _limit_reached(request)
         except CalendarError:
             _calendar_error(request)
         else:
