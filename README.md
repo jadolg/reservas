@@ -96,7 +96,8 @@ the customers get an email. Removed services and rooms stay in the history.
 Customers sign in with Google only, so **the site cannot take bookings until the
 Google client below is set up**. The account is created on the first visit.
 
-Staff sign in with Google and go to the admin. A password is optional: they set it in
+Staff sign in with Google and go to the admin. They can look at the site as customers see
+it (**View site**), but not book there. A password is optional: they set it in
 the account menu of the admin, and the login form at `/admin/` only appears once
 somebody has one. Administrators add them under **Staff**; others only manage appointments and
 customers unless they get more permissions there. For a forgotten password

@@ -64,7 +64,9 @@ address > * { padding-block: .25rem; overflow-wrap: anywhere; }
 .languages [aria-current] { color: #fff; border-color: #fff; }
 
 .page { flex: 1; padding: .75rem var(--pad) 4rem; }
-.account-nav, main { max-width: 60rem; }
+.account-nav, main, .preview { max-width: 60rem; }
+.preview { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1rem; padding: 1rem 1.25rem; border-radius: .75rem; background: var(--brand-pale); font-weight: 500; }
+.preview p { flex: 1 1 18rem; }
 .account-nav { display: flex; flex-wrap: wrap; align-items: start; justify-content: flex-end; gap: 0 1.5rem; margin-bottom: clamp(.75rem, 4vh, 3rem); font-size: .9375rem; font-weight: 500; }
 .account-nav a { padding-block: .625rem; text-decoration: none; }
 .account-nav a:hover { text-decoration: underline; }
@@ -118,7 +120,7 @@ address > * { padding-block: .25rem; overflow-wrap: anywhere; }
 
 .times { display: flex; flex-wrap: wrap; gap: .5rem; }
 .time { display: block; min-width: 5.25rem; padding: .75rem 1rem; border: 1px solid transparent; border-radius: .5rem; background: var(--citron); font-weight: 500; line-height: 1.25; text-align: center; text-decoration: none; font-variant-numeric: tabular-nums; }
-.time:hover { background: var(--citron-strong); border-color: var(--brand); }
+a.time:hover { background: var(--citron-strong); border-color: var(--brand); }
 
 .services { display: grid; gap: 3.5rem; margin-top: 3rem; }
 .service-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1.5rem; }
