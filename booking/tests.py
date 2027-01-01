@@ -704,6 +704,13 @@ class SiteTests(Base):
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertContains(self.client.get(answer.url), "This account is blocked")
 
+    def test_everybody_can_read_the_privacy_page(self):
+        url = reverse("privacy")
+        self.assertContains(self.client.get("/"), f'href="{url}"')
+        self.assertContains(self.client.get(url), "boss@example.com")
+        self.client.force_login(self.boss)
+        self.assertEqual(self.client.get(url).status_code, 200)
+
     def test_customers_cannot_use_passwords(self):
         url = reverse("account_login")
         data = {"login": self.ana.email, "password": "pw"}

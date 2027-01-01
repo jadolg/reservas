@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 21:17+0100\n"
+"POT-Creation-Date: 2027-01-01 22:36+0100\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1134,6 +1134,9 @@ msgstr "Administración"
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
+msgid "Privacy"
+msgstr "Privacidad"
+
 msgid "Language"
 msgstr "Idioma"
 
@@ -1193,3 +1196,94 @@ msgstr "Todas las horas"
 
 msgid "There is nothing to book yet. Please come back later."
 msgstr "Todavía no hay nada que reservar. Vuelve más tarde."
+
+#, python-format
+msgid "This is what %(name)s stores when you book here, and why."
+msgstr "Esto es lo que %(name)s guarda cuando reservas aquí, y para qué."
+
+msgid "What is stored"
+msgstr "Qué se guarda"
+
+msgid ""
+"From your Google account: your name, your email address, the link to your "
+"profile picture and the number of the account. Never your password."
+msgstr ""
+"De tu cuenta de Google: tu nombre, tu correo, el enlace a tu foto de perfil "
+"y el número de la cuenta. Nunca tu contraseña."
+
+msgid "Your appointments, with the notes you write and whether you came."
+msgstr "Tus citas, con las notas que escribes y si te presentaste."
+
+msgid "Your language and the emails sent to you."
+msgstr "Tu idioma y los correos que se te envían."
+
+msgid "What it is used for"
+msgstr "Para qué se usa"
+
+msgid ""
+"Only to manage your appointments and to write to you about them. There is no "
+"advertising and no tracking, and your data is not sold."
+msgstr ""
+"Solo para gestionar tus citas y escribirte sobre ellas. No hay publicidad ni "
+"seguimiento, y tus datos no se venden."
+
+msgid "Who else receives it"
+msgstr "Quién más lo recibe"
+
+msgid ""
+"The service that delivers the emails. If the business has connected its "
+"Google calendar, Google also receives your name, your email address and the "
+"notes, because each appointment is added there."
+msgstr ""
+"El servicio que entrega los correos. Si el negocio ha conectado su "
+"calendario de Google, Google también recibe tu nombre, tu correo y las "
+"notas, porque cada cita se añade allí."
+
+msgid "Cookies"
+msgstr "Cookies"
+
+msgid ""
+"Only those needed to keep you signed in, to protect the forms and to "
+"remember your language."
+msgstr ""
+"Solo las necesarias para mantener tu sesión, proteger los formularios y "
+"recordar tu idioma."
+
+msgid "Your rights"
+msgstr "Tus derechos"
+
+msgid ""
+"Your data is kept until it is deleted. You can ask to see it, correct it or "
+"have it deleted, and you can complain to the data protection authority of "
+"your country."
+msgstr ""
+"Tus datos se conservan hasta que se eliminan. Puedes pedir verlos, "
+"corregirlos o que se eliminen, y puedes reclamar ante la autoridad de "
+"protección de datos de tu país."
+
+msgid "Write to:"
+msgstr "Escribe a:"
+
+msgid "The Google calendar of the business"
+msgstr "El calendario de Google del negocio"
+
+msgid ""
+"This only concerns the person who connects a calendar in the administration. "
+"The site reads the list of calendars and the events of the chosen ones to "
+"know which times are taken, and adds, changes and removes the events of the "
+"appointments. It uses this for nothing else and gives it to nobody. Access "
+"ends when the connection is deleted in the administration or in the Google "
+"account."
+msgstr ""
+"Esto solo afecta a quien conecta un calendario en la administración. El "
+"sitio lee la lista de calendarios y los eventos de los elegidos para saber "
+"qué horas están ocupadas, y añade, cambia y elimina los eventos de las "
+"citas. No lo usa para nada más ni se lo da a nadie. El acceso termina cuando "
+"se elimina la conexión en la administración o en la cuenta de Google."
+
+msgid ""
+"The use of information received from Google follows its user data policy, "
+"including the limited use requirements:"
+msgstr ""
+"El uso de la información recibida de Google cumple su política de datos de "
+"usuario, incluidos los requisitos de uso limitado:"

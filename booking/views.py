@@ -243,6 +243,11 @@ def cancel(request, uid):
 
 
 @require_safe
+def privacy(request):
+    return render(request, "booking/privacy.html")
+
+
+@require_safe
 def metrics(request):
     expected = f"Bearer {settings.METRICS_TOKEN}".encode()
     given = request.headers.get("Authorization", "").encode()

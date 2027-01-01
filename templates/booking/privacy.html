@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Privacy" %}{% endblock %}
+{% block main %}
+  <article class="prose">
+    <h1 class="title">{% translate "Privacy" %}</h1>
+    <p>{% blocktranslate with name=business.name trimmed %}This is what {{ name }} stores when you book here, and why.{% endblocktranslate %}</p>
+
+    <h2>{% translate "What is stored" %}</h2>
+    <ul>
+      <li>{% translate "From your Google account: your name, your email address, the link to your profile picture and the number of the account. Never your password." %}</li>
+      <li>{% translate "Your appointments, with the notes you write and whether you came." %}</li>
+      <li>{% translate "Your language and the emails sent to you." %}</li>
+    </ul>
+
+    <h2>{% translate "What it is used for" %}</h2>
+    <p>{% translate "Only to manage your appointments and to write to you about them. There is no advertising and no tracking, and your data is not sold." %}</p>
+
+    <h2>{% translate "Who else receives it" %}</h2>
+    <p>{% translate "The service that delivers the emails. If the business has connected its Google calendar, Google also receives your name, your email address and the notes, because each appointment is added there." %}</p>
+
+    <h2>{% translate "Cookies" %}</h2>
+    <p>{% translate "Only those needed to keep you signed in, to protect the forms and to remember your language." %}</p>
+
+    <h2>{% translate "Your rights" %}</h2>
+    <p>{% translate "Your data is kept until it is deleted. You can ask to see it, correct it or have it deleted, and you can complain to the data protection authority of your country." %}{% if business.email %} {% translate "Write to:" %} <a href="mailto:{{ business.email }}">{{ business.email }}</a>{% endif %}</p>
+
+    <h2>{% translate "The Google calendar of the business" %}</h2>
+    <p>{% translate "This only concerns the person who connects a calendar in the administration. The site reads the list of calendars and the events of the chosen ones to know which times are taken, and adds, changes and removes the events of the appointments. It uses this for nothing else and gives it to nobody. Access ends when the connection is deleted in the administration or in the Google account." %}</p>
+    <p>{% translate "The use of information received from Google follows its user data policy, including the limited use requirements:" %} <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a></p>
+  </article>
+{% endblock %}
