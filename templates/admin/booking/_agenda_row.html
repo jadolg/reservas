@@ -12,6 +12,7 @@
       {% if appointment.no_show %}<span class="tag bad">{% translate "Did not show up" %}</span>
       {% elif appointment.status == "confirmed" and appointment.start <= now and now < appointment.end %}<span class="tag">{% translate "Now" %}</span>{% endif %}</p>
     {% if not hide_customer %}{% include "admin/booking/_customer.html" with customer=appointment.customer %}{% endif %}
+    {% if deciding %}<p>{% translate "Booked on" %}: {{ appointment.created_at|date:"j M Y, H:i" }}</p>{% endif %}
     {% if appointment.notes %}<p>{{ appointment.notes|linebreaksbr }}</p>{% endif %}
   </div>
   {% if perms.booking.change_appointment and appointment.is_active %}

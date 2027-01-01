@@ -1,5 +1,6 @@
 import secrets
 from calendar import Calendar
+from collections import defaultdict
 from datetime import date, timedelta
 from functools import partial
 
@@ -13,7 +14,8 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, DateField, Q, Sum, Value
+from django.db.models.functions import Greatest, TruncDate
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
@@ -24,7 +26,7 @@ from django.utils.formats import date_format, localize, number_format
 from django.utils.html import format_html, format_html_join
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import mark_safe
-from django.utils.translation import get_language, get_language_info
+from django.utils.translation import get_language, get_language_info, gettext
 from django.utils.translation import gettext_lazy as _
 from modeltranslation.admin import TabbedTranslationAdmin
 from unfold.admin import ModelAdmin, StackedInline
@@ -117,18 +119,31 @@ def total_price(appointments):
     ]
 
 
+def day_from(request, name):
+    today = timezone.localdate()
+    try:
+        day = date.fromisoformat(request.GET.get(name, ""))
+    except ValueError:
+        return today
+    return today if abs(day.year - today.year) > 100 else day
+
+
+def relative_day(moment):
+    days = (timezone.localdate(moment) - timezone.localdate()).days
+    near = {0: _("Today"), 1: _("Tomorrow"), -1: _("Yesterday")}
+    if days in near:
+        return near[days]
+    text = gettext("In %(days)s days") if days > 0 else gettext("%(days)s days ago")
+    return text % {"days": abs(days)}
+
+
 def dashboard(request, context):
     if not request.user.has_perm("booking.view_appointment"):
         return context
     rows = Appointment.objects.select_related("service", "room", "customer")
     now = timezone.now()
     today = timezone.localdate()
-    try:
-        day = date.fromisoformat(request.GET.get("day", ""))
-    except ValueError:
-        day = today
-    if abs(day.year - today.year) > 100:
-        day = today
+    day = day_from(request, "day")
     calendar = CalendarConnection.objects.first()
     agendas = room_agendas(day)
     pending = list(rows.filter(status="pending", end__gte=now).order_by("start"))
@@ -1100,12 +1115,17 @@ class AppointmentAdmin(ModelAdmin):
         "customer",
         "status_label",
         "price_label",
+        "booked_on",
     ]
+    list_before_template = "admin/booking/appointment_views.html"
+    # get_ordering decides. Without this, the column of the start looks sorted.
+    ordering = ["pk"]
     list_filter = ["status", "no_show", "service", "room"]
     list_select_related = ["service", "room", "customer"]
     date_hierarchy = "start"
     search_fields = ["customer__email", "customer__first_name", "customer__last_name"]
     autocomplete_fields = ["customer"]
+    readonly_fields = ["booked_on"]
     fields = [
         "customer",
         ("service", "room"),
@@ -1114,6 +1134,7 @@ class AppointmentAdmin(ModelAdmin):
         ("price", "currency"),
         "status",
         "notes",
+        "booked_on",
     ]
     actions = [
         "confirm_selected",
@@ -1124,7 +1145,25 @@ class AppointmentAdmin(ModelAdmin):
 
     @admin.display(description=_("start"), ordering="start")
     def when(self, appointment):
-        return date_format(timezone.localtime(appointment.start), "D j M Y, H:i")
+        return format_html(
+            '{}<small class="{}">{}</small>',
+            date_format(timezone.localtime(appointment.start), "D j M Y, H:i"),
+            "today" if timezone.localdate(appointment.start) == timezone.localdate() else "",
+            relative_day(appointment.start),
+        )
+
+    @admin.display(description=_("booked on"), ordering="created_at")
+    def booked_on(self, appointment):
+        return date_format(timezone.localtime(appointment.created_at), "j M Y, H:i")
+
+    def get_ordering(self, request):
+        """The closest day first: today, tomorrow, yesterday, in two days…"""
+        day, today = TruncDate("start"), Value(timezone.localdate(), DateField())
+        return [Greatest(day - today, today - day), day.desc(), "start"]
+
+    def get_fields(self, request, obj=None):
+        fields = super().get_fields(request, obj)
+        return fields if obj else fields[:-1]
 
     @display(description=_("status"), ordering="status", label=STATUS_COLORS)
     def status_label(self, appointment):
@@ -1134,7 +1173,7 @@ class AppointmentAdmin(ModelAdmin):
 
     @admin.display(description=_("price"), ordering="price")
     def price_label(self, appointment):
-        return f"{appointment.price} {appointment.currency}"
+        return f"{localize(appointment.price)} {appointment.currency}"
 
     def has_delete_permission(self, request, obj=None):
         # Deleting would leave the event in the calendar and the customer
@@ -1144,8 +1183,41 @@ class AppointmentAdmin(ModelAdmin):
         return super().has_delete_permission(request, obj)
 
     def get_urls(self):
-        book = self.admin_site.admin_view(self.book_view)
-        return [path("book/", book, name="appointment_book"), *super().get_urls()]
+        view = self.admin_site.admin_view
+        return [
+            path("book/", view(self.book_view), name="appointment_book"),
+            path("calendar/", view(self.calendar_view), name="appointment_calendar"),
+            *super().get_urls(),
+        ]
+
+    def calendar_view(self, request):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        first = day_from(request, "month").replace(day=1)
+        weeks = Calendar().monthdatescalendar(first.year, first.month)
+        appointments = defaultdict(list)
+        for appointment in (
+            Appointment.objects.filter(
+                status__in=Appointment.ACTIVE,
+                start__date__range=(weeks[0][0], weeks[-1][-1]),
+            )
+            .select_related("service", "room", "customer")
+            .order_by("start")
+        ):
+            appointments[timezone.localdate(appointment.start)].append(appointment)
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.opts,
+            "title": _("Calendar"),
+            "showing_calendar": True,
+            "now": timezone.now(),
+            "today": timezone.localdate(),
+            "first": first,
+            "previous": first - timedelta(days=1),
+            "following": first + timedelta(days=32),
+            "weeks": [[(day, appointments[day]) for day in week] for week in weeks],
+        }
+        return TemplateResponse(request, "admin/booking/calendar.html", context)
 
     def add_view(self, request, form_url="", extra_context=None):
         if request.method == "GET" and "manual" not in request.GET:

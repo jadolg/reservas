@@ -1578,6 +1578,50 @@ class AdminTests(Base):
             self.client.post(url, self.form(start_1="09:30")), "already booked"
         )
 
+    def test_appointments_closest_to_today_first(self):
+        # Today is Friday, 12 March.
+        for day, hour, status in (
+            (date(2027, 3, 31), 9, "confirmed"),
+            (date(2027, 3, 10), 9, "confirmed"),
+            (date(2027, 3, 14), 9, "pending"),
+            (date(2027, 3, 12), 11, "confirmed"),
+            (date(2027, 3, 11), 23, "confirmed"),
+            (date(2027, 3, 12), 0, "cancelled"),
+            (date(2027, 3, 13), 0, "confirmed"),
+        ):
+            Appointment.objects.create(
+                customer=self.ana,
+                service=self.service,
+                room=self.red,
+                start=at(hour, day=day),
+                status=status,
+            )
+        url = reverse("admin:booking_appointment_changelist")
+        page = self.client.get(url)
+        self.assertEqual(
+            [f"{timezone.localtime(a.start):%d %H}" for a in page.context["cl"].result_list],
+            ["12 00", "12 11", "13 00", "11 23", "14 09", "10 09", "31 09"],
+        )
+        self.assertEqual(page.context["cl"].get_ordering_field_columns(), {})
+        for text in ("Today", "Tomorrow", "Yesterday", "In 2 days", "2 days ago"):
+            self.assertContains(page, f">{text}</small>")
+        self.assertContains(page, "12 Mar 2027, 10:00")  # booked on
+        # Sorting by a column still works.
+        page = self.client.get(url, {"o": "1"})
+        self.assertEqual(page.context["cl"].result_list[0].start, at(9, day=date(2027, 3, 10)))
+
+        calendar = reverse("admin:appointment_calendar")
+        page = self.client.get(calendar)
+        days = {d: len(a) for week in page.context["weeks"] for d, a in week if a}
+        self.assertEqual(days, {date(2027, 3, d): 1 for d in (10, 11, 12, 13, 14, 31)})
+        page = self.client.get(calendar, {"month": "2027-02-10"})
+        self.assertEqual(page.context["first"], date(2027, 2, 1))
+        for month in ("x", "0001-01-01", "9999-12-31"):
+            page = self.client.get(calendar, {"month": month})
+            self.assertEqual(page.context["first"], date(2027, 3, 1))
+        self.client.force_login(User.objects.create_user("eva@example.com", is_staff=True))
+        self.assertEqual(self.client.get(calendar).status_code, 403)
+
     def test_book_for_a_customer(self):
         book_url = reverse("admin:appointment_book")
         self.assertRedirects(
