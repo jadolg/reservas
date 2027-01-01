@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{{ service.name }}{% endblock %}
+{% block panel %}
+  <a class="brand" href="{% url 'home' %}">{{ business.name }}</a>
+  <div class="choice">
+    <h1 class="display">{{ service.name }}</h1>
+    {% if service.description %}{{ service.description|linebreaks }}{% endif %}
+    <p class="pair"><span>{{ service.duration }}</span> <span>{{ service.price|floatformat:2 }} {{ business.currency }}</span></p>
+    <p><a href="{% url 'home' %}">{% translate "Choose another service" %}</a></p>
+  </div>
+{% endblock %}
+{% block main %}
+  {% if months %}
+    {% regroup months.items by 0.year as years %}
+    <nav id="dates" class="months" aria-label="{% translate 'Month' %}">
+      {% for year in years %}
+        <div>
+          <span class="year">{{ year.grouper }}</span>
+          <ul>
+            {% for month, first_free in year.list %}
+              <li>{% if first_free %}<a href="?day={{ first_free|date:'Y-m-d' }}#dates" {% if month.month == chosen.month and month.year == chosen.year %}aria-current="true"{% endif %}>{{ month|date:"M" }}</a>{% else %}<span title="{% translate 'No free times' %}">{{ month|date:"M" }}</span>{% endif %}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </nav>
+    <div class="picker">
+      <table class="calendar">
+        <caption>{{ chosen|date:"F Y" }}</caption>
+        <thead>
+          <tr>{% for day in weeks.0 %}<th scope="col">{{ day|date:"D" }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for week in weeks %}
+            <tr>
+              {% for day in week %}
+                <td>{% if day.month != chosen.month %}{% elif day in free_days %}<a href="?day={{ day|date:'Y-m-d' }}#times" {% if day == chosen %}aria-current="date"{% endif %}>{{ day.day }}</a>{% else %}<span>{{ day.day }}</span>{% endif %}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <section id="times">
+        <h2 class="day">{{ chosen|date:"l" }}, {{ chosen|date:"MONTH_DAY_FORMAT" }}</h2>
+        {% if chosen in free_days %}
+          {% for name, starts in times.items %}
+            {% if starts %}
+              <h3>{{ name }}</h3>
+              <ul class="times">
+                {% for start in starts %}<li>{% include "booking/_time.html" %}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          {% endfor %}
+        {% elif free_days %}
+          <p>{% translate "No free times on this day. Please choose another." %}</p>
+        {% else %}
+          <p>{% translate "There are no free times at the moment. Please come back later." %}</p>
+        {% endif %}
+      </section>
+    </div>
+  {% endif %}
+{% endblock %}

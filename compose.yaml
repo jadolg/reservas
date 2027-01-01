@@ -1,0 +1,55 @@
+name: reservas
+
+x-app: &app
+  image: reservas
+  build: .
+  profiles: [app]
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    DB_HOST: db
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: reservas
+      POSTGRES_USER: reservas
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-reservas}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "reservas"]
+      interval: 3s
+      retries: 20
+
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 10s
+      start_period: 30s
+
+  worker:
+    <<: *app
+    command: python manage.py worker
+    volumes:
+      - media:/app/media:ro
+    # The web container applies the migrations.
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  db:
+  media:

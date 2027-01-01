@@ -1,0 +1,51 @@
+{% load i18n static %}{% get_current_language as LANGUAGE_CODE %}{% get_available_languages as LANGUAGES %}{% get_language_info_list for LANGUAGES as languages %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#35163a">
+  <title>{% block head_title %}{% endblock %} · {{ business.name }}</title>
+  <link rel="stylesheet" href="{% static 'booking/style.css' %}">
+</head>
+<body>
+  <a class="skip" href="#content">{% translate "Skip to content" %}</a>
+  <header class="panel">
+    {% block panel %}
+      <a class="display" href="{% url 'home' %}">{{ business.name }}</a>
+      {% include "booking/_logo.html" %}
+    {% endblock %}
+  </header>
+  <div class="page">
+    <nav class="account-nav" aria-label="{% translate 'Account' %}">
+      {% if user.is_authenticated %}
+        <p class="user">{% if user.get_full_name %}<strong>{{ user.get_full_name }}</strong> {% endif %}<span>{{ user.email }}</span></p>
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% translate "Administration" %}</a>{% endif %}
+        <a href="{% url 'appointments' %}">{% translate "My appointments" %}</a>
+        <a href="{% url 'account_logout' %}">{% translate "Sign out" %}</a>
+      {% else %}
+        <a href="{% url 'account_login' %}">{% translate "Sign in" %}</a>
+      {% endif %}
+    </nav>
+    <main id="content">
+      {% for message in messages %}
+        <p class="message {{ message.level_tag }}" role="status">{{ message }}</p>
+      {% endfor %}
+      {% block main %}{% endblock %}
+    </main>
+  </div>
+  <footer class="foot">
+    <address>
+      {% if business.address %}<span>{{ business.address }}</span>{% endif %}
+      {% if business.phone %}<a href="tel:{{ business.phone }}">{{ business.phone }}</a>{% endif %}
+      {% if business.email %}<a href="mailto:{{ business.email }}">{{ business.email }}</a>{% endif %}
+    </address>
+    <form action="{% url 'set_language' %}" method="post" class="languages" aria-label="{% translate 'Language' %}">
+      {% csrf_token %}
+      {% if request.method == "GET" %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{% endif %}
+      {% for language in languages %}
+        <button name="language" value="{{ language.code }}" lang="{{ language.code }}" {% if language.code == LANGUAGE_CODE %}aria-current="true"{% endif %}>{{ language.name_local|capfirst }}</button>
+      {% endfor %}
+    </form>
+  </footer>
+</body>
+</html>

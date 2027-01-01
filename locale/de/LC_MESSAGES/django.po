@@ -1,0 +1,1080 @@
+msgid ""
+msgstr ""
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 12:51+0100\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Describe your business"
+msgstr "Betrieb beschreiben"
+
+msgid "Add your rooms"
+msgstr "Räume anlegen"
+
+msgid "Add the services you offer"
+msgstr "Leistungen anlegen"
+
+msgid "Set your working hours"
+msgstr "Arbeitszeiten festlegen"
+
+msgid "Overview"
+msgstr "Übersicht"
+
+msgid "Booking rules"
+msgstr "Buchungsregeln"
+
+msgid "Reason (optional)"
+msgstr "Grund (optional)"
+
+msgid "Included in the email when an appointment is cancelled."
+msgstr "Steht in der E-Mail, wenn ein Termin abgesagt wird."
+
+#, python-format
+msgid "Move to %(room)s"
+msgstr "In %(room)s verlegen"
+
+msgid "Cancel appointment"
+msgstr "Termin absagen"
+
+msgid "You already moved another appointment there at this time."
+msgstr "Sie haben zu dieser Zeit schon einen anderen Termin dorthin verlegt."
+
+msgid "A room was booked meanwhile. Please choose again."
+msgstr "Ein Raum wurde inzwischen gebucht. Bitte wählen Sie erneut."
+
+msgid "These appointments are affected"
+msgstr "Diese Termine sind betroffen"
+
+msgid "These appointments will be cancelled"
+msgstr "Diese Termine werden abgesagt"
+
+#, python-format
+msgid "Appointments moved: %(count)d"
+msgstr "Verlegte Termine: %(count)d"
+
+#, python-format
+msgid "Appointments cancelled: %(count)d"
+msgstr "Abgesagte Termine: %(count)d"
+
+msgid "Blocked"
+msgstr "Gesperrt"
+
+msgid "Cannot sign in or book. Upcoming appointments are cancelled."
+msgstr ""
+"Kann sich nicht anmelden und nicht buchen. Anstehende Termine werden "
+"abgesagt."
+
+msgid "Staff member"
+msgstr "Teammitglied"
+
+msgid "Moves this person to Staff."
+msgstr "Verschiebt diese Person zum Team."
+
+msgid "name"
+msgstr "Name"
+
+msgid "visits"
+msgstr "Besuche"
+
+msgid "no-shows"
+msgstr "nicht erschienen"
+
+msgid "always requires approval"
+msgstr "benötigt immer eine Bestätigung"
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "blocked"
+msgstr "gesperrt"
+
+msgid "Visits"
+msgstr "Besuche"
+
+msgid "Upcoming"
+msgstr "Anstehend"
+
+msgid "No-shows"
+msgstr "Nicht erschienen"
+
+msgid "Cancellations"
+msgstr "Absagen"
+
+msgid "Rejections"
+msgstr "Ablehnungen"
+
+msgid "Spent"
+msgstr "Ausgegeben"
+
+msgid "Last visit"
+msgstr "Letzter Besuch"
+
+msgid "Customer since"
+msgstr "Kunde seit"
+
+msgid "Permissions"
+msgstr "Berechtigungen"
+
+msgid "Administrator"
+msgstr "Administrator"
+
+msgid ""
+"Can change everything, also the staff. Others manage appointments and "
+"customers."
+msgstr "Kann alles ändern, auch das Team. Andere verwalten Termine und Kunden."
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Untick it when someone leaves."
+msgstr "Entfernen Sie das Häkchen, wenn jemand das Team verlässt."
+
+msgid "administrator"
+msgstr "Administrator"
+
+msgid "active"
+msgstr "aktiv"
+
+msgid "Days"
+msgstr "Tage"
+
+msgid "own hours"
+msgstr "eigene Zeiten"
+
+msgid "Own hours"
+msgstr "Eigene Zeiten"
+
+msgid "Add own hours below to use them instead of the general ones."
+msgstr ""
+"Fügen Sie unten eigene Zeiten hinzu, um sie statt der allgemeinen zu "
+"verwenden."
+
+msgid "Services"
+msgstr "Leistungen"
+
+msgid "What can take place in this room."
+msgstr "Was in diesem Raum stattfinden kann."
+
+msgid "working hours"
+msgstr "Arbeitszeiten"
+
+msgid "No hours: closed every day"
+msgstr "Keine Zeiten: jeden Tag geschlossen"
+
+msgid "General hours:"
+msgstr "Allgemeine Zeiten:"
+
+msgid "services"
+msgstr "Leistungen"
+
+msgid "duration"
+msgstr "Dauer"
+
+msgid "days"
+msgstr "Tage"
+
+msgid "Day"
+msgstr "Tag"
+
+msgid "Month"
+msgstr "Monat"
+
+msgid "Enter a valid date."
+msgstr "Geben Sie ein gültiges Datum ein."
+
+msgid "First day"
+msgstr "Erster Tag"
+
+msgid "Last day"
+msgstr "Letzter Tag"
+
+msgid "Leave empty for a single day."
+msgstr "Leer lassen für einen einzelnen Tag."
+
+msgid "date"
+msgstr "Datum"
+
+msgid "Past"
+msgstr "Vergangene"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Current and upcoming"
+msgstr "Aktuelle und kommende"
+
+msgid "repeats"
+msgstr "wiederholt sich"
+
+msgid "Every year"
+msgstr "Jedes Jahr"
+
+msgid "hours"
+msgstr "Zeiten"
+
+msgid "Closed"
+msgstr "Geschlossen"
+
+msgid "rooms"
+msgstr "Räume"
+
+msgid "All rooms"
+msgstr "Alle Räume"
+
+msgid "This customer is blocked."
+msgstr "Dieser Kunde ist gesperrt."
+
+msgid "The room is already booked at this time."
+msgstr "Der Raum ist zu dieser Zeit bereits belegt."
+
+msgid "Your calendar is blocked at this time."
+msgstr "Ihr Kalender ist zu dieser Zeit blockiert."
+
+msgid "The linked calendar cannot be checked. See Calendar in the menu."
+msgstr ""
+"Der verknüpfte Kalender kann nicht geprüft werden. Siehe Kalender im Menü."
+
+msgid "Reason, if you decline (optional)"
+msgstr "Grund, falls Sie ablehnen (optional)"
+
+msgid "The customer sees it in the email."
+msgstr "Der Kunde sieht ihn in der E-Mail."
+
+msgid "start"
+msgstr "Beginn"
+
+msgid "status"
+msgstr "Status"
+
+msgid "Did not show up"
+msgstr "Nicht erschienen"
+
+msgid "price"
+msgstr "Preis"
+
+msgid "Mark as did not show up"
+msgstr "Als nicht erschienen markieren"
+
+#, python-format
+msgid "Nothing was changed. The status of the booking is: %(status)s."
+msgstr "Es wurde nichts geändert. Der Status der Buchung ist: %(status)s."
+
+msgid "The appointment was cancelled."
+msgstr "Der Termin wurde abgesagt."
+
+msgid "The booking is confirmed."
+msgstr "Die Buchung ist bestätigt."
+
+#, python-format
+msgid "The booking is confirmed, in another room: %(room)s."
+msgstr "Die Buchung ist bestätigt, in einem anderen Raum: %(room)s."
+
+msgid "The booking was declined."
+msgstr "Die Buchung wurde abgelehnt."
+
+msgid "Confirm bookings"
+msgstr "Buchungen bestätigen"
+
+#, python-format
+msgid "%(appointment)s: the time is no longer free."
+msgstr "%(appointment)s: Die Zeit ist nicht mehr frei."
+
+#, python-format
+msgid "%(appointment)s: the linked calendar cannot be checked."
+msgstr "%(appointment)s: Der verbundene Kalender kann nicht geprüft werden."
+
+msgid "Decline bookings"
+msgstr "Buchungen ablehnen"
+
+msgid "Cancel appointments"
+msgstr "Termine absagen"
+
+#, python-format
+msgid "Appointments updated: %(count)d"
+msgstr "Aktualisierte Termine: %(count)d"
+
+msgid "state"
+msgstr "Zustand"
+
+msgid "Sent"
+msgstr "Gesendet"
+
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+msgid "Waiting"
+msgstr "Wartet"
+
+msgid "Send again if not sent"
+msgstr "Erneut senden, falls nicht gesendet"
+
+msgid "No mail server is set up, so nobody receives these emails."
+msgstr ""
+"Es ist kein Mailserver eingerichtet, daher erhält niemand diese E-Mails."
+
+msgid "Calendar for appointments"
+msgstr "Kalender für Termine"
+
+msgid ""
+"Appointments are added to this calendar, and its busy events always block "
+"bookings. If you change it, upcoming appointments move."
+msgstr ""
+"Termine werden in diesen Kalender eingetragen, und seine Ereignisse mit "
+"Status „Beschäftigt“ blockieren Buchungen immer. Wenn Sie ihn wechseln, "
+"ziehen die kommenden Termine um."
+
+msgid "Busy events in these calendars block bookings too."
+msgstr ""
+"Ereignisse mit Status „Beschäftigt“ in diesen Kalendern blockieren Buchungen "
+"ebenfalls."
+
+msgid "Not working"
+msgstr "Gestört"
+
+msgid "Connected"
+msgstr "Verbunden"
+
+msgid "Connect Google Calendar"
+msgstr "Google Kalender verbinden"
+
+msgid "Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET first. See README."
+msgstr ""
+"Bitte zuerst GOOGLE_CLIENT_ID und GOOGLE_CLIENT_SECRET setzen. Siehe README."
+
+msgid "The calendar was not connected."
+msgstr "Der Kalender wurde nicht verbunden."
+
+msgid "Calendar connected. Check that it is the right one."
+msgstr "Kalender verbunden. Bitte prüfen Sie, ob es der richtige ist."
+
+msgid "Bookings"
+msgstr "Buchungen"
+
+msgid "Anything we should know?"
+msgstr "Möchten Sie uns etwas mitteilen?"
+
+msgid "email address"
+msgstr "E-Mail-Adresse"
+
+msgid "language"
+msgstr "Sprache"
+
+msgid "Emails are sent in this language."
+msgstr "E-Mails werden in dieser Sprache gesendet."
+
+msgid "Every booking of this customer waits until you confirm it."
+msgstr "Jede Buchung dieses Kunden wartet, bis Sie sie bestätigen."
+
+msgid "customer"
+msgstr "Kunde"
+
+msgid "customers"
+msgstr "Kunden"
+
+msgid "staff member"
+msgstr "Teammitglied"
+
+msgid "staff"
+msgstr "Team"
+
+msgid "The file is too large. The limit is 2 MB."
+msgstr "Die Datei ist zu groß. Die Grenze liegt bei 2 MB."
+
+msgid "logo"
+msgstr "Logo"
+
+msgid ""
+"PNG, JPG or WebP, up to 2 MB. It is shown on a dark background, so light "
+"colours on a transparent background work best."
+msgstr ""
+"PNG, JPG oder WebP, bis 2 MB. Es erscheint auf dunklem Hintergrund, daher "
+"eignen sich helle Farben auf transparentem Hintergrund am besten."
+
+msgid "description"
+msgstr "Beschreibung"
+
+msgid "Shown on the home page."
+msgstr "Wird auf der Startseite angezeigt."
+
+msgid "address"
+msgstr "Adresse"
+
+msgid "phone"
+msgstr "Telefon"
+
+msgid "email"
+msgstr "E-Mail"
+
+msgid "Shown to customers."
+msgstr "Wird den Kunden angezeigt."
+
+msgid "new bookings go to"
+msgstr "Neue Buchungen gehen an"
+
+msgid ""
+"This member of the staff gets an email about new bookings and cancellations."
+msgstr ""
+"Diese Person aus dem Team bekommt eine E-Mail zu neuen Buchungen und Absagen."
+
+msgid "currency"
+msgstr "Währung"
+
+msgid "Use a code such as EUR."
+msgstr "Bitte einen Code wie EUR verwenden."
+
+msgid "time between start times"
+msgstr "Abstand zwischen Startzeiten"
+
+msgid "In minutes. 30 offers 9:00, 9:30, 10:00…"
+msgstr "In Minuten. 30 ergibt 9:00, 9:30, 10:00 …"
+
+msgid "booking notice"
+msgstr "Vorlaufzeit"
+
+msgid "How many hours ahead customers must book."
+msgstr "Wie viele Stunden im Voraus gebucht werden muss."
+
+msgid "booking window"
+msgstr "Buchungszeitraum"
+
+msgid "How many days ahead customers can book. At most 730."
+msgstr "Wie viele Tage im Voraus Kunden buchen können. Höchstens 730."
+
+msgid "cancellation notice"
+msgstr "Stornofrist"
+
+msgid "Customers can cancel online until this many hours before."
+msgstr "Kunden können bis so viele Stunden vorher online absagen."
+
+msgid "requests reserve the time"
+msgstr "Anfragen reservieren die Zeit"
+
+msgid ""
+"For bookings that wait for your approval. On: the time is taken and in your "
+"calendar right away. Off: only when you confirm, so several customers can "
+"request the same time. Applies to new requests; each service can differ."
+msgstr ""
+"Für Buchungen, die auf Ihre Zustimmung warten. An: Die Zeit ist sofort "
+"belegt und steht in Ihrem Kalender. Aus: erst, wenn Sie bestätigen; mehrere "
+"Kunden können also dieselbe Zeit anfragen. Gilt für neue Anfragen; jede "
+"Leistung kann abweichen."
+
+msgid "business"
+msgstr "Betrieb"
+
+msgid "room"
+msgstr "Raum"
+
+msgid "There is already a room with this name."
+msgstr "Es gibt bereits einen Raum mit diesem Namen."
+
+msgid "duration (minutes)"
+msgstr "Dauer (Minuten)"
+
+msgid "Where this service can take place."
+msgstr "Wo diese Leistung stattfinden kann."
+
+msgid "requires approval"
+msgstr "Bestätigung erforderlich"
+
+msgid "Bookings wait until you confirm them."
+msgstr "Buchungen warten, bis Sie sie bestätigen."
+
+msgid "As set for the business"
+msgstr "Wie beim Unternehmen eingestellt"
+
+msgid "Yes, right away"
+msgstr "Ja, sofort"
+
+msgid "No, only when I confirm"
+msgstr "Nein, erst wenn ich bestätige"
+
+msgid "Only matters for bookings that wait for your approval."
+msgstr "Nur wichtig für Buchungen, die auf Ihre Zustimmung warten."
+
+msgid "service"
+msgstr "Leistung"
+
+#, python-format
+msgid "%(hours)s h"
+msgstr "%(hours)s Std."
+
+#, python-format
+msgid "%(minutes)s min"
+msgstr "%(minutes)s Min."
+
+msgid "Closing time must be after opening time."
+msgstr "Das Ende muss nach dem Beginn liegen."
+
+msgid "Monday"
+msgstr "Montag"
+
+msgid "Tuesday"
+msgstr "Dienstag"
+
+msgid "Wednesday"
+msgstr "Mittwoch"
+
+msgid "Thursday"
+msgstr "Donnerstag"
+
+msgid "Friday"
+msgstr "Freitag"
+
+msgid "Saturday"
+msgstr "Samstag"
+
+msgid "Sunday"
+msgstr "Sonntag"
+
+msgid "from"
+msgstr "von"
+
+msgid "to"
+msgstr "bis"
+
+msgid ""
+"Leave empty for all rooms. A room with its own hours ignores the general "
+"ones."
+msgstr ""
+"Leer lassen für alle Räume. Ein Raum mit eigenen Zeiten ignoriert die "
+"allgemeinen."
+
+msgid "first day"
+msgstr "erster Tag"
+
+msgid "last day"
+msgstr "letzter Tag"
+
+msgid "repeat every year"
+msgstr "jedes Jahr wiederholen"
+
+msgid ""
+"For holidays on a fixed date. A special day without this option takes "
+"precedence, for an exception in one year."
+msgstr ""
+"Für Feiertage mit festem Datum. Ein besonderer Tag ohne diese Option hat "
+"Vorrang, falls es in einem Jahr eine Ausnahme gibt."
+
+msgid "Leave both times empty if you are closed."
+msgstr "Beide Zeiten leer lassen, wenn geschlossen ist."
+
+msgid "note"
+msgstr "Notiz"
+
+msgid "special day"
+msgstr "besonderer Tag"
+
+msgid "special days"
+msgstr "besondere Tage"
+
+msgid "The last day must not be before the first day."
+msgstr "Der letzte Tag darf nicht vor dem ersten liegen."
+
+msgid "What repeats every year must be shorter than a year."
+msgstr "Was sich jedes Jahr wiederholt, muss kürzer als ein Jahr sein."
+
+msgid "Fill in both times, or neither."
+msgstr "Bitte beide Zeiten ausfüllen oder keine."
+
+msgid "Waiting for approval"
+msgstr "Wartet auf Bestätigung"
+
+msgid "Confirmed"
+msgstr "Bestätigt"
+
+msgid "Declined"
+msgstr "Abgelehnt"
+
+msgid "Cancelled"
+msgstr "Abgesagt"
+
+msgid "end"
+msgstr "Ende"
+
+msgid "Leave empty to use the service's duration."
+msgstr "Leer lassen, um die Dauer der Leistung zu verwenden."
+
+msgid "Leave empty to use the service's price."
+msgstr "Leer lassen, um den Preis der Leistung zu verwenden."
+
+msgid "notes"
+msgstr "Notizen"
+
+msgid "reason for declining"
+msgstr "Ablehnungsgrund"
+
+msgid "created"
+msgstr "erstellt"
+
+msgid "did not show up"
+msgstr "nicht erschienen"
+
+msgid "appointment"
+msgstr "Termin"
+
+msgid "appointments"
+msgstr "Termine"
+
+msgid "recipient"
+msgstr "Empfänger"
+
+msgid "subject"
+msgstr "Betreff"
+
+msgid "text"
+msgstr "Text"
+
+msgid "sent"
+msgstr "gesendet"
+
+msgid "attempts"
+msgstr "Versuche"
+
+msgid "next attempt"
+msgstr "nächster Versuch"
+
+msgid "error"
+msgstr "Fehler"
+
+msgid "message"
+msgstr "Nachricht"
+
+msgid "messages"
+msgstr "Nachrichten"
+
+msgid "calendar"
+msgstr "Kalender"
+
+msgid "other calendars that block time"
+msgstr "weitere Kalender, die Zeiten blockieren"
+
+msgid "connected"
+msgstr "verbunden"
+
+msgid "last error"
+msgstr "letzter Fehler"
+
+msgid "We received your booking request"
+msgstr "Wir haben Ihre Buchungsanfrage erhalten"
+
+msgid "We will let you know as soon as it is confirmed. Your time is reserved."
+msgstr "Wir melden uns, sobald sie bestätigt ist. Ihre Zeit ist reserviert."
+
+msgid ""
+"We will let you know if we can confirm it. Until then the time is not "
+"reserved."
+msgstr ""
+"Wir melden uns, ob wir sie bestätigen können. Bis dahin ist die Zeit nicht "
+"reserviert."
+
+msgid "Your appointment is confirmed"
+msgstr "Ihr Termin ist bestätigt"
+
+msgid "We look forward to seeing you."
+msgstr "Wir freuen uns auf Sie."
+
+msgid "We could not accept your booking request"
+msgstr "Wir konnten Ihre Buchungsanfrage nicht annehmen"
+
+msgid "We are sorry. You are welcome to choose another time."
+msgstr "Das tut uns leid. Sie können gern eine andere Zeit wählen."
+
+msgid "Your appointment was cancelled"
+msgstr "Ihr Termin wurde abgesagt"
+
+msgid "This appointment will not take place."
+msgstr "Dieser Termin findet nicht statt."
+
+msgid "Your appointment was changed"
+msgstr "Ihr Termin wurde geändert"
+
+msgid "Please check the new details below."
+msgstr "Bitte prüfen Sie die neuen Angaben unten."
+
+msgid "New booking to approve"
+msgstr "Neue Buchung zur Bestätigung"
+
+msgid "Please confirm or decline it."
+msgstr "Bitte bestätigen oder ablehnen."
+
+msgid "New booking"
+msgstr "Neue Buchung"
+
+msgid "It was confirmed automatically."
+msgstr "Sie wurde automatisch bestätigt."
+
+msgid "Booking cancelled by the customer"
+msgstr "Buchung vom Kunden abgesagt"
+
+msgid "The time is available again."
+msgstr "Die Zeit ist wieder frei."
+
+msgid "My appointments"
+msgstr "Meine Termine"
+
+msgid "Open booking"
+msgstr "Buchung öffnen"
+
+msgid ""
+"Google no longer accepts the calendar connection. Customers cannot book "
+"until you connect it again or remove it."
+msgstr ""
+"Google akzeptiert die Kalenderverbindung nicht mehr. Kunden können nicht "
+"buchen, bis Sie den Kalender neu verbinden oder die Verbindung entfernen."
+
+msgid "Your calendar needs to be reconnected"
+msgstr "Ihr Kalender muss neu verbunden werden"
+
+msgid "Open calendar settings"
+msgstr "Kalendereinstellungen öffnen"
+
+msgid "Select all"
+msgstr "Alle auswählen"
+
+msgid ""
+"We cannot check free times at the moment. Please try again in a few minutes."
+msgstr ""
+"Wir können die freien Zeiten gerade nicht prüfen. Bitte versuchen Sie es in "
+"ein paar Minuten erneut."
+
+msgid "Morning"
+msgstr "Vormittag"
+
+msgid "Afternoon"
+msgstr "Nachmittag"
+
+msgid "This time is no longer available. Please choose another."
+msgstr "Diese Zeit ist nicht mehr verfügbar. Bitte wählen Sie eine andere."
+
+msgid "Request sent. We will email you when it is confirmed."
+msgstr "Anfrage gesendet. Wir schreiben Ihnen, sobald sie bestätigt ist."
+
+msgid "Your appointment is confirmed. We sent you an email."
+msgstr "Ihr Termin ist bestätigt. Sie erhalten eine E-Mail."
+
+msgid "This appointment can no longer be cancelled online."
+msgstr "Dieser Termin kann nicht mehr online abgesagt werden."
+
+msgid "Your appointment was cancelled."
+msgstr "Ihr Termin wurde abgesagt."
+
+msgid "Set a password"
+msgstr "Passwort festlegen"
+
+msgid "Change password"
+msgstr "Passwort ändern"
+
+msgid "Appointments"
+msgstr "Termine"
+
+msgid "Customers"
+msgstr "Kunden"
+
+msgid "Setup"
+msgstr "Einrichtung"
+
+msgid "Business"
+msgstr "Betrieb"
+
+msgid "Rooms"
+msgstr "Räume"
+
+msgid "General hours"
+msgstr "Allgemeine Zeiten"
+
+msgid "Special days"
+msgstr "Besondere Tage"
+
+msgid "Calendar"
+msgstr "Kalender"
+
+msgid "Staff"
+msgstr "Team"
+
+msgid "System"
+msgstr "System"
+
+msgid "Sent messages"
+msgstr "Gesendete Nachrichten"
+
+msgid "You cannot sign in"
+msgstr "Anmeldung nicht möglich"
+
+msgid ""
+"This account is blocked. Please contact us if you think this is a mistake."
+msgstr ""
+"Dieses Konto ist gesperrt. Bitte kontaktieren Sie uns, wenn Sie das für "
+"einen Fehler halten."
+
+msgid "Sign in or create an account"
+msgstr "Anmelden oder Konto erstellen"
+
+msgid "Set up your bookings"
+msgstr "Richten Sie Ihre Buchungen ein"
+
+msgid ""
+"This is a new installation. Sign in to become its administrator and set up "
+"your business."
+msgstr ""
+"Dies ist eine neue Installation. Melden Sie sich an, um sie zu verwalten und "
+"Ihr Unternehmen einzurichten."
+
+msgid "On your first visit we create your account automatically."
+msgstr "Bei Ihrem ersten Besuch legen wir Ihr Konto automatisch an."
+
+#, python-format
+msgid "Continue with %(name)s"
+msgstr "Weiter mit %(name)s"
+
+msgid ""
+"First set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. The README explains how "
+"to get them."
+msgstr ""
+"Setzen Sie zuerst GOOGLE_CLIENT_ID und GOOGLE_CLIENT_SECRET. Die README "
+"erklärt, woher Sie sie bekommen."
+
+msgid "Signing in is not possible at the moment. Please try again later."
+msgstr ""
+"Die Anmeldung ist gerade nicht möglich. Bitte versuchen Sie es später erneut."
+
+msgid "Time already taken"
+msgstr "Zeit schon vergeben"
+
+msgid "Now"
+msgstr "Jetzt"
+
+msgid "Did show up"
+msgstr "Doch erschienen"
+
+msgctxt "booking"
+msgid "Confirm"
+msgstr "Bestätigen"
+
+msgctxt "booking"
+msgid "Decline"
+msgstr "Ablehnen"
+
+msgid "Confirm or decline"
+msgstr "Bestätigen oder ablehnen"
+
+msgctxt "appointment"
+msgid "Change"
+msgstr "Ändern"
+
+msgctxt "appointment"
+msgid "Cancel"
+msgstr "Absagen"
+
+msgid ""
+"They are not possible after this change. Nothing has been saved yet. If you "
+"continue, the customers get an email."
+msgstr ""
+"Nach dieser Änderung sind sie nicht mehr möglich. Es wurde noch nichts "
+"gespeichert. Wenn Sie fortfahren, erhalten die Kunden eine E-Mail."
+
+msgid "No other room is free: it will be cancelled."
+msgstr "Kein anderer Raum ist frei: Der Termin wird abgesagt."
+
+msgid "Save with these choices"
+msgstr "Mit dieser Auswahl speichern"
+
+msgid "Save and cancel all of them"
+msgstr "Speichern und alle absagen"
+
+msgid "Save and cancel the appointments"
+msgstr "Speichern und Termine absagen"
+
+msgid "Go back without saving"
+msgstr "Zurück ohne zu speichern"
+
+msgid "History"
+msgstr "Verlauf"
+
+msgid "No appointments."
+msgstr "Keine Termine."
+
+msgid "Notes"
+msgstr "Notizen"
+
+msgid ""
+"This time was given to someone else meanwhile, so it cannot be confirmed."
+msgstr ""
+"Diese Zeit wurde inzwischen anderweitig vergeben und kann nicht bestätigt "
+"werden."
+
+msgid "Keep appointment"
+msgstr "Termin behalten"
+
+msgid "Confirm booking"
+msgstr "Buchung bestätigen"
+
+msgid "Decline booking"
+msgstr "Buchung ablehnen"
+
+msgid ""
+"The general hours apply to every room without hours of its own. Set the "
+"hours of a single room on its page."
+msgstr ""
+"Die allgemeinen Zeiten gelten für jeden Raum ohne eigene Zeiten. Die Zeiten "
+"eines einzelnen Raums legen Sie auf seiner Seite fest."
+
+msgid "Rooms with the general hours"
+msgstr "Räume mit den allgemeinen Zeiten"
+
+msgid "Rooms with their own hours"
+msgstr "Räume mit eigenen Zeiten"
+
+msgid ""
+"The linked calendar is not working, so customers cannot book. Check the "
+"connection."
+msgstr ""
+"Der verknüpfte Kalender ist gestört, daher können Kunden nicht buchen. Bitte "
+"Verbindung prüfen."
+
+msgid "Some emails could not be sent. See Sent messages."
+msgstr ""
+"Einige E-Mails konnten nicht gesendet werden. Siehe Gesendete Nachrichten."
+
+msgid "Get ready for bookings"
+msgstr "Bereit für Buchungen werden"
+
+msgid "done"
+msgstr "erledigt"
+
+msgid "Today"
+msgstr "Heute"
+
+msgid "New appointment"
+msgstr "Neuer Termin"
+
+msgid "Week"
+msgstr "Woche"
+
+msgid "Previous week"
+msgstr "Vorherige Woche"
+
+msgid "Next week"
+msgstr "Nächste Woche"
+
+msgid "Blocked in your calendar"
+msgstr "In Ihrem Kalender blockiert"
+
+msgid "Book"
+msgstr "Buchen"
+
+msgid "No working hours yet. Add them"
+msgstr "Noch keine Zeiten. Jetzt hinzufügen"
+
+msgctxt "appointments"
+msgid "Next"
+msgstr "Demnächst"
+
+msgid "All appointments"
+msgstr "Alle Termine"
+
+msgid "Welcome back to"
+msgstr "Willkommen bei"
+
+#, python-format
+msgid "You are signed in as %(user)s, who has no access here."
+msgstr "Sie sind als %(user)s angemeldet und haben hier keinen Zugriff."
+
+msgid "Sign out"
+msgstr "Abmelden"
+
+msgid ""
+"You sign in with Google. With a password you can also sign in to the "
+"administration without it."
+msgstr ""
+"Sie melden sich mit Google an. Mit einem Passwort kommen Sie auch ohne "
+"Google in die Verwaltung."
+
+msgid "Skip to content"
+msgstr "Zum Inhalt springen"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "Administration"
+msgstr "Verwaltung"
+
+msgid "Sign in"
+msgstr "Anmelden"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Book an appointment"
+msgstr "Termin buchen"
+
+msgid "You have no upcoming appointments."
+msgstr "Sie haben keine anstehenden Termine."
+
+msgid "Cancel this appointment?"
+msgstr "Diesen Termin absagen?"
+
+msgid "Keep it"
+msgstr "Behalten"
+
+msgid "Choose another service"
+msgstr "Andere Leistung wählen"
+
+msgid "No free times"
+msgstr "Keine freien Zeiten"
+
+msgid "No free times on this day. Please choose another."
+msgstr ""
+"An diesem Tag gibt es keine freien Zeiten. Bitte wählen Sie einen anderen."
+
+msgid "There are no free times at the moment. Please come back later."
+msgstr ""
+"Zurzeit gibt es keine freien Zeiten. Bitte schauen Sie später wieder vorbei."
+
+msgid "Confirm your booking"
+msgstr "Buchung bestätigen"
+
+msgid "Choose another time"
+msgstr "Andere Zeit wählen"
+
+msgid "We confirm this service personally. You will get an email."
+msgstr "Diese Leistung bestätigen wir persönlich. Sie erhalten eine E-Mail."
+
+msgid "Until then the time is not reserved."
+msgstr "Bis dahin ist die Zeit nicht reserviert."
+
+msgid "Send request"
+msgstr "Anfrage senden"
+
+msgid "Book now"
+msgstr "Jetzt buchen"
+
+msgid "Reason"
+msgstr "Grund"
+
+msgid "Service"
+msgstr "Leistung"
+
+msgid "Room"
+msgstr "Raum"
+
+msgid "Price"
+msgstr "Preis"
+
+msgid "Customer"
+msgstr "Kunde"
+
+msgid "When"
+msgstr "Wann"
+
+msgid "Next free"
+msgstr "Nächste freie Zeiten"
+
+msgid "All times"
+msgstr "Alle Zeiten"
+
+msgid "There is nothing to book yet. Please come back later."
+msgstr "Es gibt noch nichts zu buchen. Bitte schauen Sie später wieder vorbei."

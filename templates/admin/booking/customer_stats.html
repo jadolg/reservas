@@ -1,0 +1,5 @@
+{% if stats %}
+<dl class="stats">
+  {% for label, value in stats %}<div><dt>{{ label }}</dt><dd class="text-important">{{ value|default_if_none:"–" }}</dd></div>{% endfor %}
+</dl>
+{% endif %}

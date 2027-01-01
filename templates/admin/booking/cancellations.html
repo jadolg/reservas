@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+{% load i18n unfold %}
+{% block content %}
+{% component "unfold/components/card.html" %}
+  <form method="post" class="flex flex-col gap-6">
+    {% csrf_token %}
+    {% for name, value in posted %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <div class="flex flex-col gap-2">
+      <h2 class="font-semibold text-xl text-important">{{ title }}</h2>
+      <p>{% translate "They are not possible after this change. Nothing has been saved yet. If you continue, the customers get an email." %}</p>
+    </div>
+    {{ form.non_field_errors }}
+    <ul class="flex flex-col gap-{% if can_move %}6{% else %}3{% endif %}">
+      {% for appointment, field, movable in form.rows %}
+        <li style="overflow-wrap: anywhere">
+          <p class="font-medium text-important">{{ appointment.start|date:"l"|capfirst }}, {{ appointment.start|date:"DATE_FORMAT" }}, {{ appointment.start|time:"H:i" }}–{{ appointment.end|time:"H:i" }}</p>
+          <p>{{ appointment.service }}, {{ appointment.room }}, {{ appointment.customer }}</p>
+          {% if movable %}
+            <div class="mt-2" style="max-width: 20rem">{{ field }}</div>
+          {% else %}
+            <input type="hidden" name="{{ field.html_name }}" value="cancel">
+            {% if can_move %}<p>{% translate "No other room is free: it will be cancelled." %}</p>{% endif %}
+          {% endif %}
+          {% for error in field.errors %}<p class="text-red-700 dark:text-red-400">{{ error }}</p>{% endfor %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% include "unfold/helpers/field.html" with field=form.reason %}
+    <div class="flex flex-wrap gap-3">
+      {% if can_move %}{% component "unfold/components/button.html" with submit=1 name="_move_appointments" value="1" variant="primary" %}{% translate "Save with these choices" %}{% endcomponent %}{% endif %}
+      {% component "unfold/components/button.html" with submit=1 name="_cancel_appointments" value="1" variant="danger" %}{% if can_move %}{% translate "Save and cancel all of them" %}{% else %}{% translate "Save and cancel the appointments" %}{% endif %}{% endcomponent %}
+      {% component "unfold/components/button.html" with href=request.get_full_path variant="default" %}{% translate "Go back without saving" %}{% endcomponent %}
+    </div>
+  </form>
+{% endcomponent %}
+{% endblock %}

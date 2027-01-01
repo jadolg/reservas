@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Cancel appointment" %}{% endblock %}
+{% block panel %}
+  <a class="brand" href="{% url 'home' %}">{{ business.name }}</a>
+  <div class="choice">
+    <p class="display clock">{{ appointment.start|time:"H:i" }}</p>
+    <p class="large">{{ appointment.start|date:"l" }}, {{ appointment.start|date:"DATE_FORMAT" }}</p>
+    <p class="large">{{ appointment.service.name }}</p>
+  </div>
+{% endblock %}
+{% block main %}
+  <div class="narrow">
+    <h1 class="title">{% translate "Cancel this appointment?" %}</h1>
+    <form method="post" class="actions">
+      {% csrf_token %}
+      <button class="button danger">{% translate "Cancel appointment" %}</button>
+      <a class="button quiet" href="{% url 'appointments' %}">{% translate "Keep it" %}</a>
+    </form>
+  </div>
+{% endblock %}

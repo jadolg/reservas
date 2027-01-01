@@ -1,0 +1,260 @@
+# Texts of the admin (django-unfold, Django) that have no translation of their own.
+# "mise run messages" compiles this file but does not extract into it.
+msgid ""
+msgstr ""
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Select record"
+msgstr "Seleccionar registro"
+
+msgid "Invalid filter has been entered."
+msgstr "El filtro introducido no es válido."
+
+msgid "Dataset not found. No action performed."
+msgstr "No se han encontrado los datos. No se ha realizado ninguna acción."
+
+msgid "Select value"
+msgstr "Selecciona un valor"
+
+msgid "You can not create nested object without parent"
+msgstr "No se puede crear un objeto anidado sin su objeto principal"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "From"
+msgstr "Desde"
+
+msgid "To"
+msgstr "Hasta"
+
+msgid "Date from"
+msgstr "Fecha desde"
+
+msgid "Date to"
+msgstr "Fecha hasta"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "Not enough data."
+msgstr "No hay datos suficientes."
+
+msgid "Add new item"
+msgstr "Añadir elemento"
+
+msgid "Paragraph"
+msgstr "Párrafo"
+
+msgid "Underlined"
+msgstr "Subrayado"
+
+msgid "Bold"
+msgstr "Negrita"
+
+msgid "Italic"
+msgstr "Cursiva"
+
+msgid "Strike"
+msgstr "Tachado"
+
+msgid "Link"
+msgstr "Enlace"
+
+msgid "Heading"
+msgstr "Encabezado"
+
+msgid "Quote"
+msgstr "Cita textual"
+
+msgid "Unordered list"
+msgstr "Lista con viñetas"
+
+msgid "Ordered list"
+msgstr "Lista numerada"
+
+msgid "Indent increase"
+msgstr "Aumentar sangría"
+
+msgid "Indent decrease"
+msgstr "Reducir sangría"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Redo"
+msgstr "Rehacer"
+
+msgid "Enter an URL"
+msgstr "Introduce una URL"
+
+msgid "Unlink"
+msgstr "Quitar enlace"
+
+msgid "Select action to run"
+msgstr "Selecciona la acción que quieres ejecutar"
+
+msgid "Run the selected action"
+msgstr "Ejecutar la acción seleccionada"
+
+msgid "Run"
+msgstr "Ejecutar"
+
+msgid "Welcome"
+msgstr "Bienvenida"
+
+msgid "Welcome back to"
+msgstr "Te damos la bienvenida de nuevo a"
+
+msgid "Type to search"
+msgstr "Escribe para buscar"
+
+msgid "You have been successfully logged out from the administration"
+msgstr "Has cerrado la sesión de administración"
+
+msgid "No data"
+msgstr "Sin datos"
+
+msgid "All applications"
+msgstr "Todas las aplicaciones"
+
+msgid "True"
+msgstr "Sí"
+
+msgid "False"
+msgstr "No"
+
+msgid "Apply Filters"
+msgstr "Aplicar filtros"
+
+msgid "Filters"
+msgstr "Filtros"
+
+msgid "Navigate"
+msgstr "Navegar"
+
+msgid "Select"
+msgstr "Seleccionar"
+
+msgid "Recent searches"
+msgstr "Búsquedas recientes"
+
+msgid "Nothing matched your search"
+msgstr "No hay resultados para tu búsqueda"
+
+msgid "Submit"
+msgstr "Enviar"
+
+msgid "Record picture"
+msgstr "Imagen del registro"
+
+msgid "This item will be deleted."
+msgstr "Este elemento se eliminará."
+
+msgid "Click to cancel"
+msgstr "Haz clic para cancelar"
+
+msgid "No results found"
+msgstr "No hay resultados"
+
+msgid "This page yielded into no results."
+msgstr "Todavía no hay nada que mostrar aquí."
+
+msgid "Reset filters"
+msgstr "Restablecer filtros"
+
+msgid "Image preview"
+msgstr "Vista previa de la imagen"
+
+msgid "Click to download"
+msgstr "Haz clic para descargar"
+
+msgid "Go back"
+msgstr "Volver"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Search apps and models..."
+msgstr "Buscar en la administración…"
+
+msgid "Available shortcuts"
+msgstr "Atajos disponibles"
+
+msgid "Global shortcuts"
+msgstr "Atajos generales"
+
+msgid "Open command tool"
+msgstr "Abrir el buscador"
+
+msgid "Open shortcuts list"
+msgstr "Abrir la lista de atajos"
+
+msgid "Toggle sidebar"
+msgstr "Mostrar u ocultar la barra lateral"
+
+msgid "Toggle dark/light mode"
+msgstr "Cambiar entre modo claro y oscuro"
+
+msgid "Changelist shortcuts"
+msgstr "Atajos de las listas"
+
+msgid "Toggle filter"
+msgstr "Mostrar u ocultar los filtros"
+
+msgid "Create new record"
+msgstr "Crear un registro"
+
+msgid "Command tool shortcuts"
+msgstr "Atajos del buscador"
+
+msgid "Open selection"
+msgstr "Abrir la selección"
+
+msgid "Open selection in new tab"
+msgstr "Abrir la selección en una pestaña nueva"
+
+msgid "General"
+msgstr "General"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Return to site"
+msgstr "Volver al sitio"
+
+msgid "Choose file to upload"
+msgstr "Elige un archivo"
+
+msgid "Toggle password visibility"
+msgstr "Mostrar u ocultar la contraseña"
+
+msgid "Add row"
+msgstr "Añadir fila"
+
+msgid "Select currency"
+msgstr "Selecciona la moneda"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
+msgstr "Para eliminar %(object_name)s «%(escaped_object)s» habría que eliminar estos objetos relacionados, que están protegidos:"
+
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
+msgstr "¿Seguro que quieres eliminar %(object_name)s «%(escaped_object)s»? También se eliminarán estos elementos relacionados:"
+
+msgid "Next"
+msgstr "Siguiente"
+
+#, python-format
+msgid "Found <strong>%(counter)s</strong> result in <strong>%(time)s</strong> seconds"
+msgid_plural "Found <strong>%(counter)s</strong> results in <strong>%(time)s</strong> seconds"
+msgstr[0] "<strong>%(counter)s</strong> resultado en <strong>%(time)s</strong> segundos"
+msgstr[1] "<strong>%(counter)s</strong> resultados en <strong>%(time)s</strong> segundos"

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n socialaccount %}
+{% block head_title %}{% translate "Sign in or create an account" %}{% endblock %}
+{% block main %}
+  {% get_providers as providers %}
+  <div class="narrow account">
+    <h1>{% if fresh_install %}{% translate "Set up your bookings" %}{% else %}{% translate "Sign in or create an account" %}{% endif %}</h1>
+    {% if providers %}
+      <p>{% if fresh_install %}{% translate "This is a new installation. Sign in to become its administrator and set up your business." %}{% else %}{% translate "On your first visit we create your account automatically." %}{% endif %}</p>
+      <div class="providers">
+        {% for provider in providers %}
+          <form method="post" action="{% provider_login_url provider process='login' %}">
+            {% csrf_token %}
+            <button class="button quiet {{ provider.id }}">{% blocktranslate with name=provider.name %}Continue with {{ name }}{% endblocktranslate %}</button>
+          </form>
+        {% endfor %}
+      </div>
+    {% elif fresh_install %}
+      <p class="message">{% translate "First set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. The README explains how to get them." %}</p>
+    {% else %}
+      <p class="message">{% translate "Signing in is not possible at the moment. Please try again later." %}</p>
+    {% endif %}
+  </div>
+{% endblock %}

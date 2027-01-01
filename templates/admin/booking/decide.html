@@ -1,0 +1,27 @@
+{% extends "admin/base_site.html" %}
+{% load i18n unfold %}
+{% block content %}
+{% component "unfold/components/card.html" %}
+  <form method="post" class="flex flex-col gap-6">
+    {% csrf_token %}
+    <div class="flex flex-col gap-2">
+      <h2 class="font-semibold text-xl text-important">{{ original.start|date:"l" }}, {{ original.start|date:"DATE_FORMAT" }}, {{ original.start|time:"H:i" }}–{{ original.end|time:"H:i" }}</h2>
+      <p>{{ original.service }}, {{ original.room }}, {{ original.price|floatformat:2 }} {{ original.currency }}</p>
+      <div style="overflow-wrap: anywhere">{% include "admin/booking/_customer.html" with customer=original.customer %}</div>
+      {% if original.notes %}<p>{% translate "Notes" %}: {{ original.notes|linebreaksbr }}</p>{% endif %}
+    </div>
+    {% if taken %}<p class="font-medium text-red-700 dark:text-red-400">{% translate "This time was given to someone else meanwhile, so it cannot be confirmed." %}</p>{% endif %}
+    {% include "unfold/helpers/field.html" with field=form.reason %}
+    <div class="flex flex-wrap gap-3">
+      {% if original.status == "confirmed" %}
+      {% component "unfold/components/button.html" with submit=1 name="_cancel" variant="danger" %}{% translate "Cancel appointment" %}{% endcomponent %}
+      {% url 'admin:index' as index_url %}
+      {% component "unfold/components/button.html" with href=index_url variant="default" %}{% translate "Keep appointment" %}{% endcomponent %}
+      {% else %}
+      {% if not taken %}{% component "unfold/components/button.html" with submit=1 name="_confirm" variant="success" %}{% translate "Confirm booking" %}{% endcomponent %}{% endif %}
+      {% component "unfold/components/button.html" with submit=1 name="_decline" variant="danger" %}{% translate "Decline booking" %}{% endcomponent %}
+      {% endif %}
+    </div>
+  </form>
+{% endcomponent %}
+{% endblock %}

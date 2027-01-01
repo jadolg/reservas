@@ -1,0 +1,17 @@
+{% load i18n %}
+{% if stats and perms.booking.view_appointment %}
+<div class="agenda" style="margin-top: 1.5rem">
+  {% if upcoming %}
+    <section>
+      <header><h3 class="text-important">{% translate "Upcoming" %}</h3></header>
+      <ul>{% for appointment in upcoming %}{% include "admin/booking/_agenda_row.html" with dated=1 hide_customer=1 year=1 %}{% endfor %}</ul>
+    </section>
+  {% endif %}
+  <section>
+    <header><h3 class="text-important">{% translate "History" %}</h3></header>
+    {% if past %}
+      <ul>{% for appointment in past %}{% include "admin/booking/_agenda_row.html" with dated=1 hide_customer=1 year=1 %}{% endfor %}</ul>
+    {% else %}<p>{% translate "No appointments." %}</p>{% endif %}
+  </section>
+</div>
+{% endif %}

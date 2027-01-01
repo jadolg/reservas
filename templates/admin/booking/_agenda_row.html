@@ -1,0 +1,40 @@
+{% load i18n unfold %}
+{% url 'admin:booking_appointment_change' appointment.pk as change_url %}
+<li id="{% if dated %}next{% else %}appointment{% endif %}-{{ appointment.pk }}" class="{% if appointment.end <= now %} over{% elif appointment.start <= now %} now{% endif %}">
+  <div class="time">
+    {% if dated %}<a class="text-primary-600 dark:text-primary-500" href="{% url 'admin:index' %}?day={{ appointment.start|date:'Y-m-d' }}">{% if year %}{{ appointment.start|date:"j M Y" }}{% else %}{{ appointment.start|date:"D j M"|capfirst }}{% endif %}</a><br>{% endif %}
+    {{ appointment.start|time:"H:i" }}–{{ appointment.end|time:"H:i" }}
+  </div>
+  <div>
+    <p><strong class="font-semibold text-important">{{ appointment.service }}</strong>, {{ appointment.room }}
+      {% if appointment.status != "confirmed" and not deciding %}<span class="tag">{{ appointment.get_status_display }}</span>{% endif %}
+      {% if appointment.taken %}<span class="tag bad">{% translate "Time already taken" %}</span>{% endif %}
+      {% if appointment.no_show %}<span class="tag bad">{% translate "Did not show up" %}</span>
+      {% elif appointment.status == "confirmed" and appointment.start <= now and now < appointment.end %}<span class="tag">{% translate "Now" %}</span>{% endif %}</p>
+    {% if not hide_customer %}{% include "admin/booking/_customer.html" with customer=appointment.customer %}{% endif %}
+    {% if appointment.notes %}<p>{{ appointment.notes|linebreaksbr }}</p>{% endif %}
+  </div>
+  {% if perms.booking.change_appointment and appointment.is_active %}
+    <div class="row-actions">
+      {% if appointment.status == "confirmed" and appointment.has_started %}
+        <form method="post" action="{{ change_url }}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% if appointment.no_show %}{% component "unfold/components/button.html" with submit=1 name="_showed_up" size="sm" variant="default" %}{% translate "Did show up" %}{% endcomponent %}
+          {% else %}{% component "unfold/components/button.html" with submit=1 name="_no_show" size="sm" variant="default" %}{% translate "Did not show up" %}{% endcomponent %}{% endif %}
+        </form>
+      {% endif %}
+      {% if appointment.end > now %}
+      {% if appointment.status == "pending" %}
+        {% if deciding %}
+          {% if not appointment.taken %}<form method="post" action="{{ change_url }}">{% csrf_token %}{% component "unfold/components/button.html" with submit=1 name="_confirm" size="sm" variant="success" %}{% translate "Confirm" context "booking" %}{% endcomponent %}</form>{% endif %}
+          {% component "unfold/components/button.html" with href=change_url size="sm" variant="default" %}{% translate "Decline" context "booking" %}…{% endcomponent %}
+        {% else %}
+          {% component "unfold/components/button.html" with href=change_url size="sm" variant="default" %}{% translate "Confirm or decline" %}{% endcomponent %}
+        {% endif %}
+      {% else %}
+        {% component "unfold/components/button.html" with href=change_url size="sm" variant="default" %}{% translate "Change" context "appointment" %}{% endcomponent %}
+        {% component "unfold/components/button.html" with href=change_url|add:"?cancel=1" size="sm" variant="default" %}{% translate "Cancel" context "appointment" %}…{% endcomponent %}
+      {% endif %}
+      {% endif %}
+    </div>
+  {% endif %}
+</li>

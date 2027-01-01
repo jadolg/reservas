@@ -1,0 +1,20 @@
+[project]
+name = "reservas"
+version = "0.1.0"
+description = "Appointment booking for small businesses"
+requires-python = ">=3.14"
+dependencies = [
+    # django-prometheus 2.5 does not support Django 6.1 yet
+    "django>=6.0.11,<6.1",
+    "django-prometheus>=2.5",
+    "django-allauth[socialaccount]>=65.23",
+    "django-modeltranslation>=0.20.6",
+    "django-unfold>=0.113",
+    "gunicorn>=27",
+    "psycopg[binary]>=3.3",
+    "requests>=2.32",
+    "whitenoise>=6.12",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Confirm your booking" %}{% endblock %}
+{% block panel %}
+  <a class="brand" href="{% url 'home' %}">{{ business.name }}</a>
+  <div class="choice">
+    <p class="display clock">{{ start|time:"H:i" }}</p>
+    <p class="large">{{ start|date:"l" }}, {{ start|date:"DATE_FORMAT" }}</p>
+    <p class="large">{{ service.name }}</p>
+    <p class="pair"><span>{{ service.duration }}</span> <span>{{ service.price|floatformat:2 }} {{ business.currency }}</span></p>
+    <p><a href="{% url 'choose_time' service.pk %}?day={{ start|date:'Y-m-d' }}">{% translate "Choose another time" %}</a></p>
+  </div>
+{% endblock %}
+{% block main %}
+  <div class="narrow">
+    <h1 class="title">{% translate "Confirm your booking" %}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      {% if requires_approval %}
+        <p>{% translate "We confirm this service personally. You will get an email." %}{% if not holds_requests %} {% translate "Until then the time is not reserved." %}{% endif %}</p>
+      {% endif %}
+      <button class="button wide">{% if requires_approval %}{% translate "Send request" %}{% else %}{% translate "Book now" %}{% endif %}</button>
+    </form>
+  </div>
+{% endblock %}

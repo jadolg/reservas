@@ -1,0 +1,100 @@
+{% extends "admin/base.html" %}
+{% load i18n unfold %}
+{% block title %}{% translate "Overview" %} | {{ site_title }}{% endblock %}
+{% block branding %}{% include "unfold/helpers/site_branding.html" %}{% endblock %}
+{% block content %}
+<div class="flex flex-col gap-6">
+  {% if calendar.last_error %}
+    {% component "unfold/components/card.html" %}
+      <a class="text-red-700 dark:text-red-400 font-medium" href="{% url 'admin:booking_calendarconnection_changelist' %}">{% translate "The linked calendar is not working, so customers cannot book. Check the connection." %}</a>
+    {% endcomponent %}
+  {% endif %}
+  {% if failed_messages %}
+    {% component "unfold/components/card.html" %}
+      <a class="text-red-700 dark:text-red-400 font-medium" href="{% url 'admin:booking_notification_changelist' %}">{% translate "Some emails could not be sent. See Sent messages." %}</a>
+    {% endcomponent %}
+  {% endif %}
+  {% if steps and not setup_done %}
+    {% translate "Get ready for bookings" as heading %}
+    {% component "unfold/components/card.html" with title=heading %}
+      <ul class="flex flex-col gap-3">
+        {% for title, url, done in steps %}
+          <li class="flex items-center gap-2">
+            <span class="material-symbols-outlined {% if done %}text-primary-600{% endif %}" aria-hidden="true">{% if done %}check_circle{% else %}radio_button_unchecked{% endif %}</span>
+            <a class="text-primary-600 dark:text-primary-500" href="{{ url }}">{{ title }}</a>
+            {% if done %}<span class="sr-only">({% translate "done" %})</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endcomponent %}
+  {% endif %}
+  {% if agendas is not None %}
+  <div class="agenda">
+    {% if pending %}
+      <section class="waiting">
+        <header><h3 class="text-important">{% translate "Waiting for approval" %}</h3></header>
+        <ul>{% for appointment in pending %}{% include "admin/booking/_agenda_row.html" with dated=1 deciding=1 %}{% endfor %}</ul>
+      </section>
+    {% endif %}
+
+    <div class="agenda-head">
+      <h2 class="text-important">{{ day|date:"l"|capfirst }}, {{ day|date:"DATE_FORMAT" }}{% if day == today %} <span class="tag">{% translate "Today" %}</span>{% endif %}</h2>
+      {% url 'admin:index' as index_url %}
+      {% if day != today %}{% component "unfold/components/button.html" with href=index_url variant="default" %}{% translate "Today" %}{% endcomponent %}{% endif %}
+      {% if perms.booking.add_appointment %}{% url 'admin:booking_appointment_add' as add_url %}{% component "unfold/components/button.html" with href=add_url variant="primary" icon="add" %}{% translate "New appointment" %}{% endcomponent %}{% endif %}
+    </div>
+
+    <nav class="agenda-week" aria-label="{% translate 'Week' %}">
+      <a href="?day={{ previous_week|date:'Y-m-d' }}"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span><span class="sr-only">{% translate "Previous week" %}</span></a>
+      {% for date, count in week.items %}
+        <a href="?day={{ date|date:'Y-m-d' }}"{% if date == today %} class="today"{% endif %}{% if date == day %} aria-current="date"{% endif %}>
+          <span>{{ date|date:"D" }}</span><b>{{ date|date:"j" }}</b>
+          <span class="count{% if count %} some{% endif %}">{% if count %}<span class="sr-only">{% translate "Appointments" %}: </span>{{ count }}{% endif %}</span>
+        </a>
+      {% endfor %}
+      <a href="?day={{ next_week|date:'Y-m-d' }}"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span class="sr-only">{% translate "Next week" %}</span></a>
+    </nav>
+
+    {% if timeline %}
+      <div class="timeline">
+        <div class="hours" aria-hidden="true">{% for hour, left in timeline.labels %}<span style="left: {{ left }}">{{ hour|time:"H:i" }}</span>{% endfor %}</div>
+        {% for agenda in agendas %}
+          <h3 class="text-important" title="{{ agenda.room }}">{% if perms.booking.change_room %}<a href="{% url 'admin:booking_room_change' agenda.room.pk %}">{{ agenda.room }}</a>{% else %}{{ agenda.room }}{% endif %}</h3>
+          <div class="track">
+            {% for entry in agenda.entries %}
+              {% if entry.appointment %}
+                <a class="booked {{ entry.appointment.status }}{% if not entry.appointment.holds_time %} request{% endif %}{% if entry.end <= now %} over{% endif %}" style="{{ entry.style }}" href="#appointment-{{ entry.appointment.pk }}" title="{{ entry.start|time:'H:i' }}–{{ entry.end|time:'H:i' }} {{ entry.appointment.service }}, {{ entry.appointment.customer }}"><b>{% firstof entry.appointment.customer.get_full_name entry.appointment.customer.email %}</b><span>{{ entry.appointment.service }}</span><span class="sr-only">{{ entry.start|time:"H:i" }}–{{ entry.end|time:"H:i" }}</span></a>
+              {% elif entry.blocked %}
+                <span class="blocked" style="{{ entry.style }}" title="{% translate 'Blocked in your calendar' %}, {{ entry.start|time:'H:i' }}–{{ entry.end|time:'H:i' }}"><span class="sr-only">{% translate "Blocked in your calendar" %}, {{ entry.start|time:"H:i" }}–{{ entry.end|time:"H:i" }}</span></span>
+              {% elif perms.booking.add_appointment %}
+                <a class="free" style="{{ entry.style }}" href="{% url 'admin:booking_appointment_add' %}?room={{ agenda.room.pk }}&amp;start={{ entry.start|date:'Y-m-d' }}T{{ entry.start|date:'H:i' }}" title="{% translate 'Book' %}: {{ agenda.room }}, {{ entry.start|time:'H:i' }}–{{ entry.end|time:'H:i' }}"><span aria-hidden="true">+</span><span class="sr-only">{% translate "Book" %}: {{ agenda.room }}, {{ entry.start|time:"H:i" }}–{{ entry.end|time:"H:i" }}</span></a>
+              {% else %}
+                <span class="free" style="{{ entry.style }}"></span>
+              {% endif %}
+            {% endfor %}
+            {% if not agenda.hours and not agenda.entries %}<p>{% if agenda.never_open and perms.booking.change_room %}<a class="font-medium text-primary-600 dark:text-primary-500" href="{% url 'admin:booking_room_change' agenda.room.pk %}">{% translate "No working hours yet. Add them" %}</a>{% else %}{% translate "Closed" %}{% endif %}</p>{% endif %}
+            {% if timeline.now %}<i style="left: {{ timeline.now }}"></i>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <section>
+      <header><h3 class="text-important">{% translate "Appointments" %}</h3></header>
+      {% if appointments %}
+        <ul>{% for appointment in appointments %}{% include "admin/booking/_agenda_row.html" %}{% endfor %}</ul>
+      {% else %}
+        <p>{% if timeline %}{% translate "No appointments." %}{% else %}{% translate "Closed" %}{% endif %}</p>
+      {% endif %}
+    </section>
+
+    {% if upcoming %}
+      <section>
+        <header><h3 class="text-important">{% translate "Next" context "appointments" %}</h3><a class="text-primary-600 dark:text-primary-500" href="{% url 'admin:booking_appointment_changelist' %}">{% translate "All appointments" %}</a></header>
+        <ul>{% for appointment in upcoming %}{% include "admin/booking/_agenda_row.html" with dated=1 %}{% endfor %}</ul>
+      </section>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

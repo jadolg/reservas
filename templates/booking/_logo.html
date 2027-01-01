@@ -1,0 +1,1 @@
+{% if business.logo %}<img class="logo" src="{{ business.logo.url }}" alt="">{% else %}<span class="initial" aria-hidden="true">{{ business.name|slice:":1"|upper }}</span>{% endif %}

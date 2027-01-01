@@ -1,0 +1,71 @@
+[tools]
+python = "3.14"
+uv = "latest"
+
+[env]
+_.file = ".env"
+
+[tasks.env]
+description = "Create .env with a random secret key"
+run = [
+  "test -f .env || cp .env.example .env",
+  """python -c "import pathlib, re, secrets; env = pathlib.Path('.env'); env.write_text(re.sub('(?m)^SECRET_KEY=$', 'SECRET_KEY=' + secrets.token_urlsafe(50), env.read_text()))" """,
+]
+
+[tasks.setup]
+description = "First-time setup: dependencies, database, tables"
+run = [
+  "mise run env",
+  "uv sync",
+  "mise run db",
+  "mise run migrate",
+]
+
+[tasks.db]
+description = "Start the development database"
+run = "docker compose up -d --wait db"
+
+[tasks.migrate]
+description = "Apply database migrations"
+run = "uv run manage.py migrate"
+
+[tasks.admin]
+description = "Create a manager account"
+run = "uv run manage.py createsuperuser"
+raw = true
+
+[tasks.run]
+description = "Run the development server (http://localhost:8000)"
+run = "uv run manage.py runserver"
+
+[tasks.worker]
+description = "Send emails and sync the calendar"
+run = "uv run manage.py worker"
+
+[tasks.test]
+description = "Run the tests"
+run = "uv run manage.py test --noinput"
+
+[tasks.messages]
+description = "Extract and compile translations (needs gettext)"
+run = [
+  "uv run manage.py makemessages -l es -l de --no-location --ignore=.venv",
+  "uv run manage.py compilemessages --ignore=.venv",
+]
+
+[tasks."docker:build"]
+description = "Build the Docker image"
+run = "docker compose --profile app build"
+
+[tasks."docker:up"]
+description = "Run everything in Docker"
+run = "docker compose --profile app up -d"
+
+[tasks."docker:down"]
+description = "Stop everything in Docker"
+run = "docker compose --profile app down"
+
+[tasks."docker:admin"]
+description = "Create a manager account in the Docker deployment"
+run = "docker compose --profile app exec web python manage.py createsuperuser"
+raw = true

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "My appointments" %}{% endblock %}
+{% block main %}
+  <div class="page-head">
+    <h1 class="title">{% translate "My appointments" %}</h1>
+    <a class="button" href="{% url 'home' %}">{% translate "Book an appointment" %}</a>
+  </div>
+  {% if upcoming %}
+    <ul class="appointments">{% for appointment in upcoming %}{% include "booking/_appointment.html" %}{% endfor %}</ul>
+  {% else %}
+    <p>{% translate "You have no upcoming appointments." %}</p>
+  {% endif %}
+  {% if history %}
+    <h2 class="subtitle">{% translate "History" %}</h2>
+    <ul class="appointments past">{% for appointment in history %}{% include "booking/_appointment.html" %}{% endfor %}</ul>
+  {% endif %}
+{% endblock %}

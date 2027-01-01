@@ -1,0 +1,6 @@
+{% load i18n %}
+<div class="flex flex-col gap-2" style="margin-bottom: 1rem">
+  <p>{% translate "The general hours apply to every room without hours of its own. Set the hours of a single room on its page." %}</p>
+  {% if general_hours %}<p>{% if cl.result_count %}{% translate "Rooms with the general hours" %}{% else %}<strong class="text-red-700 dark:text-red-400">{% translate "No hours: closed every day" %}</strong>{% endif %}: {% for room in general_hours %}<a class="font-medium text-primary-600 dark:text-primary-500" href="{% url 'admin:booking_room_change' room.pk %}">{{ room }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  {% if own_hours %}<p>{% translate "Rooms with their own hours" %}: {% for room in own_hours %}<a class="font-medium text-primary-600 dark:text-primary-500" href="{% url 'admin:booking_room_change' room.pk %}">{{ room }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+</div>

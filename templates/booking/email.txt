@@ -1,0 +1,17 @@
+{% load i18n %}{% autoescape off %}{{ intro }}{% if not appointment.is_active and appointment.decline_reason %}
+
+{% translate "Reason" %}: {{ appointment.decline_reason }}{% endif %}
+{% if appointment %}
+{% translate "Service" %}: {{ appointment.service.name }}
+{% translate "When" %}: {{ appointment.start|date:"l" }}, {{ appointment.start|date:"DATE_FORMAT" }}, {{ appointment.start|time:"H:i" }}–{{ appointment.end|time:"H:i" }}
+{% translate "Room" %}: {{ appointment.room }}
+{% translate "Price" %}: {{ appointment.price|floatformat:2 }} {{ appointment.currency }}
+{% translate "Customer" %}: {{ appointment.customer }}
+{% if appointment.notes %}{% translate "Notes" %}: {{ appointment.notes }}
+{% endif %}{% endif %}
+{{ url }}
+
+{{ business.name }}{% if business.address %}
+{{ business.address }}{% endif %}{% if business.phone %}
+{{ business.phone }}{% endif %}
+{% endautoescape %}

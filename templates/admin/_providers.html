@@ -1,0 +1,7 @@
+{% load i18n socialaccount unfold %}
+{% for provider in providers %}
+  <form method="post" action="{% provider_login_url provider process='login' next=next_url %}" class="mb-4">
+    {% csrf_token %}
+    {% component "unfold/components/button.html" with submit=1 variant="primary" class="w-full" %}{% blocktranslate with name=provider.name %}Continue with {{ name }}{% endblocktranslate %}{% endcomponent %}
+  </form>
+{% endfor %}

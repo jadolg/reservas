@@ -1,0 +1,11 @@
+{% load i18n %}
+<li class="{{ appointment.status }}">
+  <p class="date"><span class="number">{{ appointment.start|date:"j" }}</span> <span>{{ appointment.start|date:"l" }}</span> <span class="month">{{ appointment.start|date:"F Y" }}</span></p>
+  <div>
+    <h3>{{ appointment.service.name }}</h3>
+    <p class="pair"><span>{{ appointment.start|time:"H:i" }}–{{ appointment.end|time:"H:i" }}</span> <span>{{ appointment.room }}</span> <span>{{ appointment.price|floatformat:2 }} {{ appointment.currency }}</span></p>
+    <p class="status">{{ appointment.get_status_display }}</p>
+    {% if not appointment.is_active and appointment.decline_reason %}<p>{{ appointment.decline_reason|linebreaksbr }}</p>{% endif %}
+  </div>
+  {% if appointment.can_cancel %}<a class="button quiet" href="{% url 'cancel' appointment.uid %}">{% translate "Cancel" context "appointment" %}<span class="hidden">: {{ appointment.service.name }}</span></a>{% endif %}
+</li>

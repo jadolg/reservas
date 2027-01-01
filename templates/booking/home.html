@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Book an appointment" %}{% endblock %}
+{% block panel %}
+  <h1 class="display">{{ business.name }}</h1>
+  {{ business.description|linebreaks }}
+  {% include "booking/_logo.html" %}
+{% endblock %}
+{% block main %}
+  <h2 class="title">{% translate "Book an appointment" %}</h2>
+  <ul class="services">
+    {% for service in services %}
+      <li>
+        <div class="service-head">
+          <h3>{{ service.name }}</h3>
+          <p class="price"><span>{{ service.duration }}</span> <strong>{{ service.price|floatformat:2 }} {{ business.currency }}</strong></p>
+        </div>
+        {% if service.description %}<div class="about">{{ service.description|linebreaks }}</div>{% endif %}
+        {% if service.next_day %}
+          <p class="next-day"><span>{% translate "Next free" %}:</span> {{ service.next_day|date:"l" }}, {{ service.next_day|date:"MONTH_DAY_FORMAT" }}</p>
+        {% endif %}
+        <ul class="times">
+          {% for start in service.next_times %}
+            <li>{% include "booking/_time.html" %}</li>
+          {% endfor %}
+          <li><a class="button quiet" href="{% url 'choose_time' service.pk %}">{% translate "All times" %}<span class="hidden">: {{ service.name }}</span></a></li>
+        </ul>
+      </li>
+    {% empty %}
+      <li>{% translate "There is nothing to book yet. Please come back later." %}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

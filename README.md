@@ -1,0 +1,136 @@
+# Reservas
+
+Appointment booking for a small business with one or more rooms: customers book
+online, the manager runs everything from the admin site. English, Spanish and
+German. No JavaScript on the customer pages.
+
+Django 6.0 (django-prometheus does not support 6.1 yet), PostgreSQL, Unfold admin.
+
+## Development
+
+Needs [mise](https://mise.jdx.dev) and Docker (for the database).
+
+    mise trust && mise install
+    mise run setup      # .env, dependencies, database, tables
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` (see
+[Google client](#google-client)), then:
+
+    mise run run        # http://localhost:8000
+    mise run worker     # second terminal: emails and calendar
+
+Open the site and sign in: **the first person to sign in becomes the administrator**
+and goes straight to the admin. Everybody after that is a customer.
+
+Emails are printed by the worker until `EMAIL_HOST` is set. The admin warns about
+this under Sent messages. For Gmail use `smtp.gmail.com`, port 587, your address as
+user and sender, and an app password (myaccount.google.com/apppasswords). `mise tasks` lists
+the rest.
+
+## Production
+
+`mise run env` creates `.env` with a random `SECRET_KEY`. In it set `DEBUG=false`,
+`SITE_URL` (https), `DB_PASSWORD`, the `GOOGLE_*` and `EMAIL_*` values and
+`TIME_ZONE`. Choose `DB_PASSWORD` before the first start:
+the database keeps the one it was created with.
+
+    mise run docker:build
+    mise run docker:up       # database, web and worker
+
+Sign in right away, before you share the address: the first person to do so becomes
+the administrator. To decide it beforehand, run `mise run docker:admin`; that
+account has a password and can also use Google with the same address.
+
+The site listens on `127.0.0.1:8000`. Put one reverse proxy with https in front
+that sets `Host`, `X-Forwarded-Proto` and `X-Forwarded-For`; Caddy does so with
+`reverse_proxy localhost:8000`.
+
+Backup: `docker compose exec db pg_dump -U reservas reservas > backup.sql`
+The logo is in the `media` volume; keep the original file.
+
+## First steps in the admin
+
+Open `/admin/`. The overview lists what is missing: business details, rooms,
+services, working hours.
+
+- **Business**: what customers see, the booking rules and who of the staff gets the
+  emails about new bookings. They are written in the language of that person.
+- **General hours**: for every room without hours of its own, which are on the page
+  of the room. One entry can cover several days; add two for a lunch break.
+- **Special days**: holidays (no times) or different hours on certain dates, once or
+  every year. Past ones are hidden; use the filter to see them.
+- **Services**: name, price, duration, the rooms where it is possible, and
+  whether you approve each booking.
+- **Requests reserve the time** (Business, and optionally per service): whether a
+  booking that waits for approval takes its time and is in the calendar right away,
+  or only once you confirm it. When several customers asked for the same time and
+  another room is free, confirming uses that room.
+
+## Changes that affect existing appointments
+
+Disabling or removing a service or room, taking a room away from a service, and
+changing special days or working hours affects the upcoming appointments that are no
+longer possible. The admin lists them first and saves nothing until you agree. Each
+one can move to another free room at the same time, if there is one, or be cancelled;
+the customers get an email. Removed services and rooms stay in the history.
+
+## Signing in
+
+Customers sign in with Google only, so **the site cannot take bookings until the
+Google client below is set up**. The account is created on the first visit.
+
+Staff sign in with Google and go to the admin. A password is optional: they set it in
+the account menu of the admin, and the login form at `/admin/` only appears once
+somebody has one. Administrators add them under **Staff**; others only manage appointments and
+customers unless they get more permissions there. For a forgotten password
+run `uv run manage.py changepassword <email>`. Customers added by hand in the admin
+(phone bookings) need no password: when they sign in with the same address later,
+they get that account.
+
+To add a provider, for example Facebook: add
+`allauth.socialaccount.providers.facebook` to `INSTALLED_APPS` and its keys to
+`SOCIALACCOUNT_PROVIDERS`; the button appears by itself. For an icon, add a
+`.facebook::before` rule next to `.google::before` in `style.css`. Only turn on
+`EMAIL_AUTHENTICATION` for providers that verify email addresses; otherwise anyone
+could take over an account by using its address there.
+
+## Google client
+
+Sign-in and calendar use one OAuth client:
+
+1. In the [Google Cloud console](https://console.cloud.google.com) create a
+   project and enable the **Google Calendar API**.
+2. Configure the consent screen and **publish the app**. In "Testing", Google ends
+   the calendar connection after 7 days.
+3. Create an OAuth client of type "Web application" with these redirect URIs:
+   - `<SITE_URL>/accounts/google/login/callback/`
+   - `<SITE_URL>/admin/booking/calendarconnection/callback/`
+4. Put the client id and secret into `.env` and restart.
+5. In the admin open **Calendar → Connect Google Calendar**, then choose the calendar
+   for appointments and any others of the same account that should block time.
+
+Events shown as "Busy" block bookings in all rooms; events shown as "Free" do
+not. Google creates all-day events as "Free" unless you change that. Appointments
+are copied to the calendar, but changes to them have to be made in the admin. If
+Google cannot be reached, nobody can book, so that no blocker is missed.
+
+The calendar token is stored unencrypted in the database: protect your backups.
+
+## Metrics
+
+`/metrics` needs `METRICS_TOKEN` as a bearer token (`authorization.credentials` in
+the Prometheus configuration). It covers the web container, not the worker.
+
+## Adding payment
+
+- `Appointment` already keeps its own price and currency.
+- Add a `Payment` model with a foreign key to `Appointment`, and a status such as
+  "awaiting payment" to `Appointment.Status` and `Appointment.ACTIVE`. Whether the
+  room stays reserved meanwhile is decided in `Appointment.would_hold_time`.
+- When the provider confirms, set the status and call `save()`. `Appointment.save`
+  is the single place that emails the customer and updates the calendar.
+
+## Translations
+
+Edit `locale/*/LC_MESSAGES/django.po` and run `mise run messages` (needs gettext).
+Missing texts of the admin itself are in `locale_unfold`. Names and descriptions of services are translated in the admin.

@@ -1,0 +1,23 @@
+{% extends "admin/login.html" %}
+{% load i18n socialaccount %}
+{% block content %}
+  {% get_providers as providers %}
+  {% if password_login or not providers %}
+    {{ block.super }}
+  {% else %}
+    {% include "unfold/helpers/unauthenticated_title.html" with title=site_title subtitle=_("Welcome back to") %}
+    {% include "unfold/helpers/messages.html" %}
+    {% if user.is_authenticated %}
+      <p class="mb-4">{% blocktranslate %}You are signed in as {{ user }}, who has no access here.{% endblocktranslate %} <a class="text-primary-600 dark:text-primary-500" href="{% url 'account_logout' %}">{% translate "Sign out" %}</a></p>
+    {% elif fresh_install %}
+      <p class="mb-4">{% translate "This is a new installation. Sign in to become its administrator and set up your business." %}</p>
+    {% endif %}
+    {% url 'admin:index' as index_url %}
+    {% include "admin/_providers.html" with next_url=next|default:index_url %}
+  {% endif %}
+{% endblock %}
+{% block login_before %}
+  {% get_providers as providers %}
+  {% url 'admin:index' as index_url %}
+  {% include "admin/_providers.html" with next_url=next|default:index_url %}
+{% endblock %}

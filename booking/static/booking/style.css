@@ -1,0 +1,246 @@
+@font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url("../unfold/fonts/inter/Inter-Regular.woff2") format("woff2"); }
+@font-face { font-family: Inter; font-weight: 500; font-display: swap; src: url("../unfold/fonts/inter/Inter-Medium.woff2") format("woff2"); }
+@font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url("../unfold/fonts/inter/Inter-SemiBold.woff2") format("woff2"); }
+
+:root {
+  --aubergine: #35163a;
+  --aubergine-light: #55295c;
+  --lilac: #dccbe2;
+  --mist: #f6f3f8;
+  --line: #e4dce7;
+  --text: #241228;
+  --muted: #6b5c70;
+  /* Only ever used for a time that can be booked. */
+  --citron: #e3f06b;
+  --citron-strong: #cfe03a;
+  --bad: #b3203a;
+  --panel-width: clamp(20rem, 32vw, 30rem);
+  --pad: clamp(1.25rem, 4vw, 4rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .panel { view-transition-name: panel; }
+  .foot { view-transition-name: foot; }
+}
+
+* { box-sizing: border-box; }
+/* On large screens everything grows with the window. */
+html { font-size: clamp(100%, 40% + min(.6vw, 1.07vh), 150%); }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: #fff; color: var(--text); font: 400 1.0625rem/1.5 Inter, system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+/* German service names can be one very long word. */
+h1, h2, h3, .choice p { overflow-wrap: anywhere; hyphens: auto; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--aubergine-light); outline-offset: 3px; }
+.hidden, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: fixed; z-index: 2; top: 1rem; left: 1rem; padding: .5rem 1rem; background: #fff; }
+
+/* The panel holds what has been chosen so far. */
+.panel, .foot { background: var(--aubergine); color: #fff; padding: 1.25rem var(--pad); }
+.panel { display: flex; flex-direction: column; gap: .75rem; }
+.panel p a { display: inline-block; padding-block: .5rem; }
+.panel p { color: var(--lilac); max-width: 34ch; }
+.panel :focus-visible, .foot :focus-visible { outline-color: var(--citron); }
+.brand { align-self: flex-start; color: #fff; font-weight: 600; text-decoration: none; }
+.panel .display { color: #fff; font-size: clamp(2rem, min(3.2vw, 5.5vh), 3.25rem); font-weight: 600; line-height: 1.05; letter-spacing: -.04em; text-decoration: none; overflow-wrap: anywhere; }
+.panel .clock { font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.panel .large { color: #fff; font-size: 1.25rem; font-weight: 500; line-height: 1.35; }
+/* The logo and the name share the first line, the rest goes below. */
+.panel:has(.logo) { display: grid; grid-template-columns: auto 1fr; align-items: center; }
+.panel:has(.logo) > * { grid-column: 1 / -1; }
+.panel:has(.logo) > :first-child { grid-area: 1 / 2; align-self: center; }
+.panel > .logo { grid-area: 1 / 1; max-width: 35vw; max-height: 3.5rem; object-fit: contain; }
+.initial { display: none; }
+.choice { display: grid; gap: .5rem; }
+.pair { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-variant-numeric: tabular-nums; }
+
+.foot { display: grid; gap: 1.25rem; font-size: .9375rem; color: var(--lilac); }
+address { display: grid; justify-items: start; font-style: normal; }
+address > * { padding-block: .25rem; overflow-wrap: anywhere; }
+.languages { display: flex; gap: 1.25rem; }
+.languages button { padding: .5rem 0; border: 0; border-bottom: 2px solid transparent; background: none; color: inherit; font: inherit; cursor: pointer; }
+.languages button:hover { color: #fff; }
+.languages [aria-current] { color: #fff; border-color: #fff; }
+
+.page { flex: 1; padding: .75rem var(--pad) 4rem; }
+.account-nav, main { max-width: 60rem; }
+.account-nav { display: flex; flex-wrap: wrap; align-items: start; justify-content: flex-end; gap: 0 1.5rem; margin-bottom: clamp(.75rem, 4vh, 3rem); font-size: .9375rem; font-weight: 500; }
+.account-nav a { padding-block: .625rem; text-decoration: none; }
+.account-nav a:hover { text-decoration: underline; }
+.user { display: grid; flex: 1; padding-block: .625rem; line-height: 1.35; overflow-wrap: anywhere; }
+.user strong { font-weight: 600; }
+.user span { color: var(--muted); font-weight: 400; }
+@media (max-width: 40rem) {
+  .account-nav:has(.user) { justify-content: flex-start; margin-bottom: .5rem; }
+  .user { flex-basis: 100%; padding-bottom: 0; }
+}
+.narrow { max-width: 28rem; }
+.title, .account h1 { margin-bottom: 2rem; font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
+/* Stays in view, so that the button is always within reach of a long list. */
+.page-head { position: sticky; z-index: 1; top: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .75rem; border-bottom: 1px solid var(--line); background: #fff; }
+.page-head + p { margin-top: 1.5rem; }
+.page-head .title { margin: 0; }
+@media (max-width: 40rem) {
+  .page-head .title { font-size: 1.5rem; }
+  .page-head .button { padding: .625rem 1rem; }
+}
+.subtitle, .account h2 { margin: 4rem 0 1.5rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -.015em; }
+
+@media (min-width: 60rem) and (min-height: 36rem) {
+  .panel, .foot { position: fixed; left: 0; width: var(--panel-width); padding-inline: clamp(2rem, 3vw, 3rem); }
+  .panel { top: 0; bottom: 0; gap: 1.25rem; padding-top: 2rem; padding-bottom: 13rem; overflow-y: auto; }
+  .panel .clock { font-size: clamp(3.5rem, 7vw, 6rem); }
+  .panel:has(.logo) { display: flex; align-items: stretch; }
+  .panel:has(.logo) > :first-child { align-self: flex-start; }
+  .panel > .logo { flex: 0 1 auto; align-self: flex-start; margin-top: auto; max-width: 100%; min-height: 0; max-height: 45vh; }
+  /* On the same left edge as the text; the margin makes up for the space that
+     the font leaves beside the letter. */
+  .initial { display: block; margin: auto 0 0 -.03em; color: var(--aubergine-light); font-size: min(26vw, 50vh); font-weight: 600; line-height: .8; user-select: none; text-box: trim-both cap alphabetic; }
+  /* On low screens the space above goes first, so that nothing ends up behind
+     the footer. */
+  .choice { gap: clamp(.5rem, 2vh - .25rem, 1rem); margin-top: clamp(0rem, 50vh - 19rem, 12vh); }
+  .foot { bottom: 0; padding-bottom: 2.5rem; }
+  .page { margin-left: var(--panel-width); min-height: 100vh; }
+}
+
+.button { display: inline-block; padding: .75rem 1.25rem; border: 1px solid var(--aubergine); border-radius: .5rem; background: var(--aubergine); color: #fff; font: inherit; font-weight: 500; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; }
+.button:hover { background: var(--aubergine-light); border-color: var(--aubergine-light); }
+.button.quiet { background: none; border-color: var(--line); color: var(--text); }
+.button.quiet:hover { background: var(--mist); border-color: var(--muted); }
+.button.danger { background: var(--bad); border-color: var(--bad); }
+.button.wide { width: 100%; padding-block: 1rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+.times { display: flex; flex-wrap: wrap; gap: .5rem; }
+.time { display: block; min-width: 5.25rem; padding: .75rem 1rem; border: 1px solid transparent; border-radius: .5rem; background: var(--citron); font-weight: 500; line-height: 1.25; text-align: center; text-decoration: none; font-variant-numeric: tabular-nums; }
+.time:hover { background: var(--citron-strong); border-color: var(--aubergine); }
+
+.services { display: grid; gap: 3.5rem; margin-top: 3rem; }
+.service-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1.5rem; }
+.service-head h3, .price { font-size: clamp(1.375rem, 2.5vw, 1.75rem); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
+.price { white-space: nowrap; font-weight: 400; font-variant-numeric: tabular-nums; }
+.price strong { font-weight: inherit; }
+.price span { margin-right: .75em; color: var(--muted); }
+.about { max-width: 65ch; margin-top: .5rem; color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
+.about p + p { margin-top: .75rem; }
+.next-day { margin: 1.25rem 0 .625rem; font-weight: 500; }
+@media (max-width: 40rem) {
+  /* Each service is a card, so that it is clear where the next one starts. */
+  .page:has(.services, .page-head) { padding-bottom: 2rem; background: var(--mist); }
+  .services { gap: .875rem; margin-top: 0; margin-inline: -.375rem; }
+  .services > li, .appointments li { border: 1px solid var(--line); border-radius: .75rem; background: #fff; }
+  .services > li { padding: 1rem; }
+  .page:has(.services) .title { margin-bottom: 1rem; padding-top: .5rem; }
+  /* Beside the title instead of in a row of its own. */
+  .page:has(.services) .account-nav:not(:has(.user)) { float: right; margin: 0 0 0 1rem; }
+  .page:has(.services, .page-head) .message { clear: both; margin-bottom: .5rem; padding: .75rem 1rem; background: #fff; }
+  .page:has(.services, .page-head) .message.error { background: #fdeef0; }
+  .service-head { display: grid; grid-template-columns: 1fr auto; gap: .125rem 1rem; }
+  .service-head h3, .price strong { font-size: 1.25rem; }
+  .price { display: contents; }
+  .price strong { font-weight: 600; letter-spacing: -.025em; }
+  .price span { grid-area: 2 / 1; margin: 0; font-size: .9375rem; line-height: 1.4; letter-spacing: 0; }
+  .about { font-size: .9375rem; line-height: 1.45; }
+  .next-day { margin: 1rem 0 .5rem; padding-top: .875rem; border-top: 1px solid var(--line); font-size: .9375rem; }
+  .next-day span { color: var(--muted); font-weight: 400; }
+  .services .times { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .services .time { min-width: 0; padding-inline: .5rem; }
+  /* Three times and a wide button instead of an uneven second row. */
+  .services .times li:nth-child(n+4):not(:last-child) { display: none; }
+  .services .times li:last-child { grid-column: 1 / -1; }
+  .services .button { display: block; padding-block: .625rem; }
+}
+
+.months { display: grid; gap: .75rem; margin-bottom: 2rem; }
+.months ul { display: grid; grid-template-columns: repeat(6, 1fr); gap: .25rem; }
+.months .year { color: var(--muted); font-variant-numeric: tabular-nums; }
+.months li > * { display: block; padding-block: .625rem; border-radius: .5rem; font-weight: 500; line-height: 1.25; text-align: center; text-decoration: none; }
+.months li > *::first-letter, .calendar caption::first-letter, .calendar th::first-letter, .day::first-letter { text-transform: uppercase; }
+.months a:hover, .calendar a:hover { background: var(--lilac); }
+.months li > span, .calendar td > span { color: var(--muted); font-weight: 400; }
+.months [aria-current], .calendar [aria-current], .months [aria-current]:hover, .calendar [aria-current]:hover { background: var(--aubergine); color: #fff; }
+
+.picker { display: grid; gap: 2rem clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.calendar { width: 100%; max-width: 28rem; border-collapse: separate; border-spacing: .25rem; table-layout: fixed; text-align: center; font-variant-numeric: tabular-nums; }
+.calendar caption, .day { font-size: 1.375rem; font-weight: 600; line-height: 1.2; letter-spacing: -.025em; text-align: left; }
+.calendar caption { padding: 0 .25rem 1rem; }
+.calendar th { padding-bottom: .5rem; color: var(--muted); font-size: .875rem; font-weight: 400; }
+.calendar td { padding: 0; }
+.calendar td > * { display: grid; min-height: 2.75rem; place-items: center; border-radius: .5rem; }
+.calendar a { background: var(--mist); font-weight: 600; text-decoration: none; }
+#dates, #times { scroll-margin-top: 1.5rem; }
+#times h3 { margin: 1.5rem 0 .625rem; color: var(--muted); font-size: .9375rem; font-weight: 500; }
+#times p { margin-top: 1rem; }
+#times .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); }
+#times .time { min-width: 0; padding-inline: .5rem; }
+@media (min-width: 40rem) {
+  .months > div { display: grid; grid-template-columns: 3.5rem 1fr; align-items: baseline; }
+  .months ul { grid-template-columns: repeat(12, 1fr); }
+  .picker { grid-template-columns: minmax(18rem, 1fr) minmax(0, 1fr); }
+}
+@media (min-width: 60rem) and (min-height: 36rem) {
+  /* Everything is at the top already, so choosing a date must not scroll. */
+  #dates, #times { scroll-margin-top: 100rem; }
+}
+
+.appointments li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem 1.5rem; padding-block: 1.5rem; border-top: 1px solid var(--line); }
+/* The weekday shares a baseline with the title beside it, the month with the line
+   below; the number is exactly as tall as both together. */
+.date { display: grid; grid-template-columns: 4.25rem 1fr; align-content: start; font-size: .9375rem; font-weight: 500; line-height: 1.49rem; }
+.date > :nth-child(2) { align-self: baseline; }
+.number { grid-row: span 2; font-size: 3.05rem; font-weight: 600; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.date > span::first-letter, .panel .large::first-letter { text-transform: uppercase; }
+.month { color: var(--muted); font-weight: 400; line-height: 1.5rem; }
+
+.appointments { margin-bottom: 2rem; border-bottom: 1px solid var(--line); }
+.appointments li { grid-template-columns: 12rem 1fr auto; align-items: first baseline; }
+.page-head + .appointments li:first-child { border-top: 0; }
+.appointments .button { align-self: center; }
+.appointments h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; }
+.appointments .pair { color: var(--muted); }
+.status { margin-top: .5rem; font-weight: 500; }
+.declined .status, .cancelled .status { color: var(--bad); }
+.declined .number, .cancelled .number, .past .number { color: var(--muted); font-weight: 400; }
+@media (max-width: 40rem) {
+  .page-head { border-bottom: 0; background: var(--mist); }
+  .subtitle { margin: 2rem 0 1rem; }
+  .appointments { display: grid; gap: .875rem; margin-inline: -.375rem; border: 0; }
+  /* The date on the left, everything else beside it. */
+  .appointments li, .page-head + .appointments li:first-child { grid-template-columns: 4.75rem 1fr auto; gap: .25rem .75rem; align-items: start; padding: 1rem; border: 1px solid var(--line); }
+  .appointments li > div { display: contents; }
+  .appointments li > div > * { grid-column: 2 / -1; }
+  .appointments .date { grid-row: 1 / span 4; grid-template-columns: 1fr; font-size: .8125rem; line-height: 1.4; }
+  .appointments .number { grid-row: auto; margin-bottom: .25rem; font-size: 2.25rem; line-height: 1; }
+  .appointments .month { line-height: 1.4; }
+  .appointments .pair { gap: 0 .75rem; font-size: .9375rem; }
+  .appointments li > div > .status { grid-column: 2; align-self: center; justify-self: start; margin-top: .25rem; padding: .125rem .625rem; border-radius: .375rem; background: var(--mist); font-size: .875rem; }
+  .appointments :is(.declined, .cancelled) .status { background: #fdeef0; }
+  .appointments .button { grid-area: 3 / 3; margin-top: .25rem; padding: .5rem .875rem; font-size: .9375rem; }
+  /* This status is too long to share its row with the button. */
+  .appointments .pending .status { grid-column: 2 / -1; }
+  .appointments .pending .button { grid-row: 4; }
+}
+/* No status fits beside the button. */
+@media (max-width: 22rem) {
+  .appointments li > div > .status { grid-column: 2 / -1; }
+  .appointments .button { grid-row: 4; }
+}
+
+.message { margin-bottom: 2rem; padding: 1rem 1.25rem; border-radius: .5rem; background: var(--mist); font-weight: 500; }
+.message.error { background: #fdeef0; color: var(--bad); }
+.errorlist { margin-bottom: .5rem; color: var(--bad); }
+
+form p { margin-bottom: 1.25rem; }
+label { display: block; margin-bottom: .375rem; font-weight: 500; }
+input:not([type=checkbox], [type=radio], [type=hidden]), textarea { width: 100%; padding: .75rem 1rem; border: 1px solid #8f8294; border-radius: .5rem; background: var(--mist); color: inherit; font: inherit; }
+input:focus-visible, textarea:focus-visible { background: #fff; outline-offset: 0; }
+::placeholder { color: var(--muted); opacity: 1; }
+.helptext, form p > span { font-size: .9375rem; color: var(--muted); }
+.account > p { margin-bottom: 1.5rem; }
+.account form { margin-bottom: 1.5rem; }
+.providers { display: grid; gap: .75rem; }
+.providers form { margin: 0; }
+.providers .button { display: flex; width: 100%; align-items: center; justify-content: center; gap: .75rem; padding-block: 1rem; }
+.google::before { content: url("google.svg"); width: 1.25rem; height: 1.25rem; }

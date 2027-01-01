@@ -1,0 +1,42 @@
+# Texts of the admin (django-unfold, Django) that have no translation of their own.
+# "mise run messages" compiles this file but does not extract into it.
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
+msgstr "Um %(object_name)s „%(escaped_object)s“ zu löschen, müssten die folgenden geschützten verknüpften Objekte gelöscht werden:"
+
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
+msgstr "Möchten Sie %(object_name)s „%(escaped_object)s“ wirklich löschen? Alle folgenden verknüpften Objekte werden ebenfalls gelöscht:"
+
+#, python-format
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "Beim Löschen von %(object_name)s „%(escaped_object)s“ würden verknüpfte Objekte gelöscht, aber Ihr Konto darf die folgenden Objekttypen nicht löschen:"
+
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+msgid "Enabled"
+msgstr "Aktiviert"
+
+msgid "Password-based authentication"
+msgstr "Anmeldung mit Passwort"
+
+msgid "Reset password"
+msgstr "Passwort zurücksetzen"
+
+msgid "Raw passwords are not stored, so there is no way to see the user’s password."
+msgstr "Passwörter werden nicht im Klartext gespeichert, daher kann das Passwort nicht angezeigt werden."
+
+msgid "Whether the user will be able to authenticate using a password or not. If disabled, they may still be able to authenticate using other backends, such as Single Sign-On or LDAP."
+msgstr "Ob sich die Person mit einem Passwort anmelden kann. Wenn deaktiviert, sind andere Anmeldearten wie Google weiterhin möglich."
+
+msgid "You have been successfully logged out from the administration"
+msgstr "Sie wurden von der Verwaltung abgemeldet"

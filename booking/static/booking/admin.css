@@ -1,0 +1,110 @@
+/* The overview page. Unfold only ships the utility classes that it uses itself. */
+.agenda { --line: var(--color-base-200); --soft: var(--color-base-50); --free: #fff; --closed: var(--color-base-100); display: flex; flex-direction: column; gap: 1.5rem; }
+.dark .agenda { --line: var(--color-base-800); --soft: var(--color-base-800); --free: var(--color-base-700); --closed: var(--color-base-800); }
+.agenda h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
+.agenda h3 { font-size: 1rem; font-weight: 600; }
+.agenda-head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.agenda-head h2 { flex: 1 1 14rem; }
+
+.agenda-week { display: grid; grid-template-columns: auto repeat(7, minmax(0, 1fr)) auto; border: 1px solid var(--line); border-radius: 6px; }
+.agenda-week a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem; padding: .625rem .125rem; border-radius: 5px; }
+.agenda-week a:hover { background: var(--soft); }
+.agenda-week b { font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+.agenda-week .today b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.agenda-week .count { min-width: 1.25rem; min-height: 1.25rem; border-radius: 1rem; font-size: .75rem; font-weight: 600; line-height: 1.25rem; text-align: center; }
+.agenda-week .count.some { background: var(--color-primary-100); color: var(--color-primary-700); }
+.agenda-week a[aria-current] { background: var(--color-primary-600); color: #fff; }
+
+/* One row per room. Only the time that can be booked is white. */
+.timeline { display: grid; grid-template-columns: minmax(5rem, max-content) minmax(0, 1fr); align-items: center; gap: .375rem 1rem; }
+.timeline h3 { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timeline .hours { grid-column: 2; position: relative; height: 1.25rem; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.timeline .hours span { position: absolute; }
+.timeline .track { position: relative; height: 2.75rem; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--closed); }
+.timeline .track > * { position: absolute; top: 0; bottom: 0; }
+.timeline .track > p { left: .75rem; line-height: 2.6rem; }
+.timeline .track > i { width: 2px; background: var(--color-red-600, #dc2626); pointer-events: none; }
+.timeline .free { display: grid; place-items: center; background: var(--free); color: var(--color-base-400); font-size: 1.125rem; }
+.timeline a.free:hover, .timeline a.free:focus-visible { background: var(--color-primary-600); color: #fff; }
+.timeline .blocked { background: var(--color-base-400); }
+.timeline .booked { z-index: 1; display: flex; flex-direction: column; justify-content: center; padding-inline: .5rem; border: 1px solid var(--free); border-radius: 5px; background: var(--color-primary-600); color: #fff; font-size: .75rem; line-height: 1.3; }
+.timeline .booked > :not(.sr-only) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timeline .booked b { font-weight: 600; }
+.timeline .booked.pending { border: 2px dashed var(--color-primary-600); background: var(--color-primary-100); color: var(--color-primary-700); }
+/* A request that does not take the time: below it can still be booked. */
+.timeline .booked.request { z-index: 2; top: auto; height: .5rem; font-size: 0; }
+.timeline .booked.over { opacity: .55; }
+.timeline .booked:hover { text-decoration: underline; }
+.agenda section { border: 1px solid var(--line); border-radius: 6px; }
+.agenda section > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding: .75rem 1rem; }
+.agenda section.waiting { border-color: var(--color-primary-600); }
+.agenda section > p, .agenda li { padding: .75rem 1rem; border-top: 1px solid var(--line); }
+.agenda li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: .25rem 1rem; scroll-margin-top: 5rem; }
+.agenda li:target { background: var(--color-primary-50); }
+.dark .agenda li:target { background: var(--soft); }
+.agenda li > * { overflow-wrap: anywhere; }
+.agenda .time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.agenda li.over > :not(.row-actions) { opacity: .6; }
+.agenda li.now { box-shadow: inset 4px 0 var(--color-primary-600); }
+.agenda .tag { display: inline-block; padding: 0 .5rem; border-radius: 1rem; background: var(--color-primary-100); color: var(--color-primary-700); font-size: .75rem; font-weight: 600; line-height: 1.25rem; letter-spacing: 0; vertical-align: middle; }
+.agenda .tag.bad { background: #fde8ea; color: #a3162f; }
+.agenda .row-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-self: center; }
+@media (max-width: 40rem) {
+  .agenda li { grid-template-columns: 6.5rem minmax(0, 1fr); }
+  .agenda .row-actions { grid-column: 1 / -1; margin-top: .5rem; }
+  .timeline { grid-template-columns: minmax(0, 1fr); gap: .125rem; }
+  .timeline .hours { grid-column: 1; }
+  .timeline h3 { margin-top: .375rem; font-size: .8125rem; }
+  .timeline .track { height: 2.25rem; }
+  /* Too narrow for text: the list below has the details. */
+  .timeline .booked { font-size: 0; }
+}
+.dark .agenda .text-primary-600, .dark a.text-primary-600 { color: var(--color-primary-300); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stats dd { font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; }
+
+[data-select-all] > div { flex-flow: row wrap; gap: .5rem 1.25rem; }
+.field-yearly_first div:has(> select), .field-yearly_last div:has(> select) { display: inline-block; width: 5.5rem; margin-right: .5rem; }
+.field-yearly_first div:has(> select) + div:has(> select), .field-yearly_last div:has(> select) + div:has(> select) { width: 10rem; margin-right: 0; }
+/* What repeats every year has dates without the year. */
+form:has([name="repeats"]:checked) :is(.field-first_day, .field-last_day),
+form:not(:has([name="repeats"]:checked)) :is(.field-yearly_first, .field-yearly_last) { display: none; }
+
+/* Lists as cards: a table with more than three columns does not fit on a phone. */
+@media (max-width: 47.99rem) {
+  #result_list, #result_list thead, #result_list tbody { display: block; }
+  #result_list thead tr { display: flex; }
+  #result_list thead th:not(:has(input)) { display: none; }
+  #result_list .data-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; padding: .875rem .75rem; border-top: 1px solid var(--color-base-200); }
+  .dark #result_list .data-row { border-color: var(--color-base-800); }
+  #result_list .data-row > * { display: flex; align-items: baseline; grid-column: 2; gap: .75rem; width: auto; height: auto; padding: 0; border: 0; overflow-wrap: anywhere; white-space: normal; }
+  #result_list .data-row > .empty { display: none; }
+  /* The theme colours each cell of a selected row. */
+  #result_list .data-row > * { background: none; }
+  #result_list .data-row:has(.action-select:checked) { background: var(--color-primary-50); }
+  .dark #result_list .data-row:has(.action-select:checked) { background: var(--color-base-800); }
+  #result_list .data-row > td::before { content: attr(data-label); flex: 0 0 6rem; color: var(--color-base-500); }
+  .dark #result_list .data-row > td::before { color: var(--color-base-400); }
+  #result_list .data-row > td:has(input.action-select) { position: relative; z-index: 1; grid-area: 1 / 1; align-items: center; }
+  #result_list .data-row > td:has(input.action-select)::before { content: none; }
+  #result_list .data-row > th { font-size: 1rem; font-weight: 600; }
+  /* The whole card opens the entry. */
+  #result_list .data-row > th > a::after { content: ""; position: absolute; inset: 0; }
+
+  /* Appointments speak for themselves. */
+  #result_list .data-row:has(> .field-when) { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  #result_list .data-row:has(> .field-when) > td::before { content: none; }
+  #result_list .data-row > .field-when { grid-area: 1 / 2 / auto / span 2; }
+  #result_list .data-row > .field-price_label { grid-area: 1 / 4; }
+  #result_list .data-row > .field-service { grid-area: 2 / 2; }
+  #result_list .data-row > .field-room { grid-area: 2 / 3 / auto / -1; }
+  #result_list .data-row > .field-customer { grid-area: 3 / 2 / auto / -1; }
+  #result_list .data-row > .field-status_label { grid-area: 4 / 2 / auto / -1; }
+}
+
+.sidebar-badge { margin-inline-start: auto; }
+/* A dot on the button of the menu, for when the badges in it are out of sight. */
+body:has([x-show="sidebarOpen"][style*="display: none"] .sidebar-badge) [x-text*="left_panel_open"] { position: relative; }
+body:has([x-show="sidebarOpen"][style*="display: none"] .sidebar-badge) [x-text*="left_panel_open"]::after { content: ""; position: absolute; top: -.125rem; right: -.1875rem; width: .5625rem; height: .5625rem; border: 1px solid #fff; border-radius: 50%; background: var(--color-orange-500, #f97316); }
+.dark body:has([x-show="sidebarOpen"][style*="display: none"] .sidebar-badge) [x-text*="left_panel_open"]::after { border-color: var(--color-base-900); }
