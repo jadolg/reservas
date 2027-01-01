@@ -41,7 +41,7 @@
       <h2 class="text-important">{{ day|date:"l"|capfirst }}, {{ day|date:"DATE_FORMAT" }}{% if day == today %} <span class="tag">{% translate "Today" %}</span>{% endif %}</h2>
       {% url 'admin:index' as index_url %}
       {% if day != today %}{% component "unfold/components/button.html" with href=index_url variant="default" %}{% translate "Today" %}{% endcomponent %}{% endif %}
-      {% if perms.booking.add_appointment %}{% url 'admin:booking_appointment_add' as add_url %}{% component "unfold/components/button.html" with href=add_url variant="primary" icon="add" %}{% translate "New appointment" %}{% endcomponent %}{% endif %}
+      {% if perms.booking.add_appointment %}{% url 'admin:appointment_book' as add_url %}{% querystring day=day|date:'Y-m-d' as chosen_day %}{% component "unfold/components/button.html" with href=add_url|add:chosen_day variant="primary" icon="add" %}{% translate "New appointment" %}{% endcomponent %}{% endif %}
     </div>
 
     <nav class="agenda-week" aria-label="{% translate 'Week' %}">
@@ -79,7 +79,7 @@
               {% elif entry.blocked %}
                 <span class="blocked" style="{{ entry.style }}" title="{% translate 'Blocked in your calendar' %}, {{ entry.start|time:'H:i' }}–{{ entry.end|time:'H:i' }}"><span class="sr-only">{% translate "Blocked in your calendar" %}, {{ entry.start|time:"H:i" }}–{{ entry.end|time:"H:i" }}</span></span>
               {% elif perms.booking.add_appointment %}
-                <a class="free" style="{{ entry.style }}" href="{% url 'admin:booking_appointment_add' %}?room={{ agenda.room.pk }}&amp;start={{ entry.start|date:'Y-m-d' }}T{{ entry.start|date:'H:i' }}" title="{% translate 'Book' %}: {{ agenda.room }}, {{ entry.start|time:'H:i' }}–{{ entry.end|time:'H:i' }}"><span aria-hidden="true">+</span><span class="sr-only">{% translate "Book" %}: {{ agenda.room }}, {{ entry.start|time:"H:i" }}–{{ entry.end|time:"H:i" }}</span></a>
+                <a class="free" style="{{ entry.style }}" href="{% url 'admin:appointment_book' %}?room={{ agenda.room.pk }}&amp;day={{ day|date:'Y-m-d' }}" title="{% translate 'Book' %}: {{ agenda.room }}, {{ entry.start|time:'H:i' }}–{{ entry.end|time:'H:i' }}"><span aria-hidden="true">+</span><span class="sr-only">{% translate "Book" %}: {{ agenda.room }}, {{ entry.start|time:"H:i" }}–{{ entry.end|time:"H:i" }}</span></a>
               {% else %}
                 <span class="free" style="{{ entry.style }}"></span>
               {% endif %}

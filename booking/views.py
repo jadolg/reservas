@@ -21,7 +21,7 @@ from .forms import BookingForm, SetPasswordForm
 from .gcal import CalendarError
 from .models import Appointment, Business, Service, User
 from .notifications import notify_manager
-from .slots import LimitReached, SlotTaken, book, free_slots
+from .slots import LimitReached, SlotTaken, book, by_part_of_day, free_slots
 
 # On the home page: how far to look for free times and how many to show.
 DAYS_PREVIEWED = 14
@@ -135,10 +135,6 @@ def choose_time(request, service_id):
     if chosen not in days:
         chosen = next(filter(None, months.values()), today)
 
-    times = {_("Morning"): [], _("Afternoon"): []}
-    morning, afternoon = times.values()
-    for start in days[chosen]:
-        (morning if timezone.localtime(start).hour < 12 else afternoon).append(start)
     return render(
         request,
         "booking/choose_time.html",
@@ -148,7 +144,7 @@ def choose_time(request, service_id):
             "months": months,
             "weeks": Calendar().monthdatescalendar(chosen.year, chosen.month),
             "free_days": {day for day, slots in days.items() if slots},
-            "times": times,
+            "times": by_part_of_day(days[chosen]),
         },
     )
 

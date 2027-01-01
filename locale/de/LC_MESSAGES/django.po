@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 20:36+0100\n"
+"POT-Creation-Date: 2027-01-01 20:59+0100\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -249,6 +249,27 @@ msgstr "Grund, falls Sie ablehnen (optional)"
 msgid "The customer sees it in the email."
 msgstr "Der Kunde sieht ihn in der E-Mail."
 
+msgid "Customer"
+msgstr "Kunde"
+
+msgid "Existing customer"
+msgstr "Bestehender Kunde"
+
+msgid "New customer"
+msgstr "Neuer Kunde"
+
+msgid "Room"
+msgstr "Raum"
+
+msgid "Notes"
+msgstr "Notizen"
+
+msgid "Name or email"
+msgstr "Name oder E-Mail"
+
+msgid "Choose a customer."
+msgstr "Wähle einen Kunden."
+
 msgid "start"
 msgstr "Beginn"
 
@@ -257,6 +278,16 @@ msgstr "Status"
 
 msgid "Did not show up"
 msgstr "Nicht erschienen"
+
+msgid "New appointment"
+msgstr "Neuer Termin"
+
+#, python-format
+msgid "The appointment is booked. %(customer)s gets an email."
+msgstr "Der Termin ist gebucht. %(customer)s bekommt eine E-Mail."
+
+msgid "This time is no longer available. Please choose another."
+msgstr "Diese Zeit ist nicht mehr verfügbar. Bitte wählen Sie eine andere."
 
 msgid "Mark as did not show up"
 msgstr "Als nicht erschienen markieren"
@@ -770,6 +801,12 @@ msgstr "Ihr Kalender muss neu verbunden werden"
 msgid "Open calendar settings"
 msgstr "Kalendereinstellungen öffnen"
 
+msgid "Morning"
+msgstr "Vormittag"
+
+msgid "Afternoon"
+msgstr "Nachmittag"
+
 msgid "Select all"
 msgstr "Alle auswählen"
 
@@ -786,15 +823,6 @@ msgid ""
 msgstr ""
 "Ihr Limit für anstehende Termine ist %(limit)s. Sagen Sie einen ab oder "
 "kontaktieren Sie uns, um einen weiteren zu buchen."
-
-msgid "Morning"
-msgstr "Vormittag"
-
-msgid "Afternoon"
-msgstr "Nachmittag"
-
-msgid "This time is no longer available. Please choose another."
-msgstr "Diese Zeit ist nicht mehr verfügbar. Bitte wählen Sie eine andere."
 
 msgid "Request sent. We will email you when it is confirmed."
 msgstr "Anfrage gesendet. Wir schreiben Ihnen, sobald sie bestätigt ist."
@@ -915,6 +943,34 @@ msgctxt "appointment"
 msgid "Cancel"
 msgstr "Absagen"
 
+msgid "Service"
+msgstr "Leistung"
+
+msgid "Only in this room"
+msgstr "Nur in diesem Raum"
+
+msgid "There is no active service with an active room yet."
+msgstr "Es gibt noch keine aktive Leistung mit einem aktiven Raum."
+
+msgid "Previous month"
+msgstr "Vorheriger Monat"
+
+msgid "Next month"
+msgstr "Nächster Monat"
+
+msgid "No free times on this day. Please choose another."
+msgstr ""
+"An diesem Tag gibt es keine freien Zeiten. Bitte wählen Sie einen anderen."
+
+msgid "No free times in this month."
+msgstr "Keine freien Zeiten in diesem Monat."
+
+msgid "Book appointment"
+msgstr "Termin buchen"
+
+msgid "Choose any time, room, duration or price"
+msgstr "Beliebige Zeit, Raum, Dauer oder Preis wählen"
+
 msgid ""
 "They are not possible after this change. Nothing has been saved yet. If you "
 "continue, the customers get an email."
@@ -942,9 +998,6 @@ msgstr "Verlauf"
 
 msgid "No appointments."
 msgstr "Keine Termine."
-
-msgid "Notes"
-msgstr "Notizen"
 
 msgid ""
 "This time was given to someone else meanwhile, so it cannot be confirmed."
@@ -993,9 +1046,6 @@ msgstr "erledigt"
 
 msgid "Today"
 msgstr "Heute"
-
-msgid "New appointment"
-msgstr "Neuer Termin"
 
 msgid "Week"
 msgstr "Woche"
@@ -1078,10 +1128,6 @@ msgstr "Andere Leistung wählen"
 msgid "No free times"
 msgstr "Keine freien Zeiten"
 
-msgid "No free times on this day. Please choose another."
-msgstr ""
-"An diesem Tag gibt es keine freien Zeiten. Bitte wählen Sie einen anderen."
-
 msgid "There are no free times at the moment. Please come back later."
 msgstr ""
 "Zurzeit gibt es keine freien Zeiten. Bitte schauen Sie später wieder vorbei."
@@ -1107,17 +1153,8 @@ msgstr "Jetzt buchen"
 msgid "Reason"
 msgstr "Grund"
 
-msgid "Service"
-msgstr "Leistung"
-
-msgid "Room"
-msgstr "Raum"
-
 msgid "Price"
 msgstr "Preis"
-
-msgid "Customer"
-msgstr "Kunde"
 
 msgid "When"
 msgstr "Wann"
