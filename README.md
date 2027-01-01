@@ -143,6 +143,9 @@ Pushing a tag does the same and then publishes `ghcr.io/jadolg/reservas`:
 
     git tag v1.0.0 && git push origin v1.0.0
 
+Creating a release on GitHub with a new tag works too. The tag can be `1.0.0` or
+`v1.0.0`; the image is `v1.0.0` either way.
+
 ## License
 
 Copyright (c) 2027 Jorge Alberto Díaz Orozco. Licensed under the
