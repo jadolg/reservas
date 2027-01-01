@@ -1,8 +1,7 @@
 name: reservas
 
 x-app: &app
-  image: reservas
-  build: .
+  image: ghcr.io/jadolg/reservas:${RESERVAS_VERSION:-latest}
   profiles: [app]
   restart: unless-stopped
   env_file: .env

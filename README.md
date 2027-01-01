@@ -34,8 +34,15 @@ the rest.
 `TIME_ZONE`. Choose `DB_PASSWORD` before the first start:
 the database keeps the one it was created with.
 
-    mise run docker:build
     mise run docker:up       # database, web and worker
+
+This uses the published image, for amd64 and arm64. A server only needs
+`compose.yaml` and `.env`; without mise, run `docker compose --profile app up -d`.
+
+- Update: make a backup, then `mise run docker:update`.
+- Stay on one version: set `RESERVAS_VERSION` in `.env`, for example `v0.1.0`.
+- Run your own changes: build them first with
+  `docker build -t ghcr.io/jadolg/reservas .`
 
 Sign in right away, before you share the address: the first person to do so becomes
 the administrator. To decide it beforehand, run `mise run docker:admin`; that

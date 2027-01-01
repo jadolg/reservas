@@ -30,13 +30,15 @@ jobs:
         with:
           context: .
           load: true
-          tags: reservas
+          tags: ghcr.io/jadolg/reservas
           cache-from: type=gha,scope=${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
       - name: Start it as in production
         run: |
           sed 's/^SECRET_KEY=$/SECRET_KEY=test/; s/^DEBUG=true$/DEBUG=false/' .env.example > .env
-          docker compose --profile app up -d --no-build --wait --wait-timeout 120
+          docker compose pull -q db
+          # Never the published image instead of the one built above.
+          docker compose --profile app up -d --pull never --wait --wait-timeout 120
           curl -fsSL http://localhost:8000/ | grep -q '/static/booking/style\.'
       - name: Logs
         if: failure()
