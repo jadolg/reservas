@@ -10,7 +10,13 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        # Who made the existing ones is unknown, so they count for the limit.
         migrations.AddField(
+            model_name='appointment',
+            name='booked_online',
+            field=models.BooleanField(default=True, editable=False),
+        ),
+        migrations.AlterField(
             model_name='appointment',
             name='booked_online',
             field=models.BooleanField(default=False, editable=False),
