@@ -1,6 +1,8 @@
 import secrets
+from calendar import Calendar
 from datetime import date, timedelta
 from decimal import Decimal
+from functools import partial
 
 from allauth.account.models import EmailAddress
 from allauth.socialaccount.models import SocialAccount, SocialApp, SocialToken
@@ -23,7 +25,7 @@ from django.utils.formats import date_format, localize
 from django.utils.html import format_html, format_html_join
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import mark_safe
-from django.utils.translation import get_language_info
+from django.utils.translation import get_language, get_language_info
 from django.utils.translation import gettext_lazy as _
 from modeltranslation.admin import TabbedTranslationAdmin
 from unfold.admin import ModelAdmin, StackedInline
@@ -31,6 +33,7 @@ from unfold.decorators import action, display
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 from unfold.widgets import (
     UnfoldAdminCheckboxSelectMultipleWidget,
+    UnfoldAdminRadioSelectWidget,
     UnfoldAdminSelectWidget,
     UnfoldAdminTextareaWidget,
     UnfoldBooleanSwitchWidget,
@@ -39,7 +42,14 @@ from unfold.widgets import (
 from . import gcal
 from .agenda import room_agendas, timeline, week
 from .impact import check_upcoming, made_impossible
-from .slots import SlotTaken, confirm, free_rooms, room_to_confirm
+from .slots import (
+    SlotTaken,
+    by_part_of_day,
+    confirm,
+    free_rooms,
+    free_slots,
+    room_to_confirm,
+)
 from .models import (
     Appointment,
     Business,
@@ -1034,6 +1044,46 @@ class DecisionForm(forms.Form):
     )
 
 
+class BookingForm(forms.Form):
+    who = forms.ChoiceField(
+        label=_("Customer"),
+        choices=[("existing", _("Existing customer")), ("new", _("New customer"))],
+        widget=UnfoldAdminRadioSelectWidget(radio_style=admin.HORIZONTAL),
+    )
+    room = forms.ModelChoiceField(
+        label=_("Room"), queryset=None, empty_label=None, widget=UnfoldAdminSelectWidget
+    )
+    notes = forms.CharField(
+        label=_("Notes"),
+        max_length=1000,
+        required=False,
+        widget=UnfoldAdminTextareaWidget(attrs={"rows": 3}),
+    )
+
+    def __init__(self, *args, rooms, customer_field, can_add, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["room"].queryset = Room.objects.filter(pk__in=[r.pk for r in rooms])
+        self.fields["customer"] = customer_field
+        customer_field.required = False
+        customer_field.label = _("Name or email")
+        if not can_add:
+            self.fields["who"].choices = self.fields["who"].choices[:1]
+
+    def clean(self):
+        data = super().clean()
+        customer = data.get("customer")
+        if data.get("who") == "existing" and "customer" not in self.errors:
+            if customer is None:
+                self.add_error("customer", _("Choose a customer."))
+            elif not customer.is_active:
+                self.add_error("customer", _("This customer is blocked."))
+        return data
+
+
+def chosen(queryset, pk):
+    return queryset.filter(pk=pk).first() if pk and pk.isdecimal() else None
+
+
 @admin.register(Appointment)
 class AppointmentAdmin(ModelAdmin):
     form = AppointmentForm
@@ -1086,6 +1136,156 @@ class AppointmentAdmin(ModelAdmin):
         if obj and obj.is_active and obj.end >= timezone.now():
             return False
         return super().has_delete_permission(request, obj)
+
+    def get_urls(self):
+        book = self.admin_site.admin_view(self.book_view)
+        return [path("book/", book, name="appointment_book"), *super().get_urls()]
+
+    def add_view(self, request, form_url="", extra_context=None):
+        if request.method == "GET" and "manual" not in request.GET:
+            return redirect("admin:appointment_book")
+        return super().add_view(request, form_url, extra_context)
+
+    def book_view(self, request):
+        """Choose a service, a free time and the customer, like on the site."""
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        given = request.GET
+        today = timezone.localdate()
+        room = chosen(Room.objects.filter(active=True), given.get("room"))
+        services = Service.objects.filter(active=True)
+        if room is None:
+            services = services.filter(rooms__active=True).distinct()
+        service = chosen(services, given.get("service"))
+        if service is None and len(services) == 1:
+            service = services[0]
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.opts,
+            "title": _("New appointment"),
+            "services": services,
+            "service": service,
+            "room": room,
+        }
+        page = partial(TemplateResponse, request, "admin/booking/book.html", context)
+        if service is None:
+            return page()
+
+        def parse_day(name):
+            try:
+                day = date.fromisoformat(given.get(name, ""))
+            except ValueError:
+                return None
+            return day if today <= day < today + timedelta(days=3650) else None
+
+        wanted = parse_day("day")
+        first = (wanted or parse_day("month") or today).replace(day=1)
+        following = (first + timedelta(days=32)).replace(day=1)
+        first_open = max(first, today)
+        try:
+            days = free_slots(
+                service,
+                first_open,
+                following - timedelta(days=1),
+                fresh=request.method == "POST",
+                staff=True,
+                room=room,
+            )
+        except gcal.CalendarError:
+            context["calendar_error"] = True
+            return page()
+        free_days = {day for day, slots in days.items() if slots}
+        day = wanted
+        if day is None or day == today and day not in free_days:
+            day = min(free_days, default=first_open)
+        context.update(
+            day=day,
+            weeks=Calendar().monthdatescalendar(first.year, first.month),
+            first=first,
+            previous=max(first - timedelta(days=1), today) if first > today else None,
+            following=following,
+            free_days=free_days,
+            times=by_part_of_day(days[day]),
+        )
+        if "start" not in given:
+            return page()
+
+        try:
+            start = parse_datetime(given["start"])
+        except ValueError:
+            start = None
+        rooms = days[day].get(start)
+        if not rooms:
+            return self._choose_again(request)
+        people = self.admin_site.get_model_admin(User)
+        can_add = people.has_add_permission(request)
+        form = BookingForm(
+            request.POST or None,
+            rooms=rooms,
+            customer_field=self.formfield_for_foreignkey(
+                Appointment._meta.get_field("customer"),
+                request,
+                queryset=User.objects.filter(is_staff=False),
+            ),
+            can_add=can_add,
+            initial={
+                "who": "existing"
+                if User.objects.filter(is_staff=False).exists() or not can_add
+                else "new",
+                "room": rooms[0],
+            },
+        )
+        is_new = can_add and request.POST.get("who") == "new"
+        new_customer = forms.modelform_factory(
+            User,
+            fields=["first_name", "last_name", "email", "language"],
+            formfield_callback=partial(people.formfield_for_dbfield, request=request),
+        )(
+            request.POST if is_new else None,
+            initial={"language": get_language()},
+            use_required_attribute=False,
+        )
+        if form.is_valid() and (not is_new or new_customer.is_valid()):
+            try:
+                with transaction.atomic():
+                    customer = form.cleaned_data["customer"]
+                    if is_new:
+                        customer = new_customer.save(commit=False)
+                        people.save_model(request, customer, new_customer, change=False)
+                        people.log_addition(request, customer, [{"added": {}}])
+                    appointment = Appointment.objects.create(
+                        customer=customer,
+                        service=service,
+                        room=form.cleaned_data["room"],
+                        start=start,
+                        notes=form.cleaned_data["notes"],
+                    )
+                    self.log_addition(request, appointment, [{"added": {}}])
+            except IntegrityError:
+                return self._choose_again(request)
+            messages.success(
+                request,
+                _("The appointment is booked. %(customer)s gets an email.")
+                % {"customer": customer},
+            )
+            return self._to_day(appointment)
+        context.update(
+            start=start,
+            end=start + timedelta(minutes=service.duration_minutes),
+            form=form,
+            new_customer=new_customer,
+            can_add=can_add,
+            media=self.media + form.media,
+        )
+        return page()
+
+    def _choose_again(self, request):
+        messages.error(
+            request, _("This time is no longer available. Please choose another.")
+        )
+        query = request.GET.copy()
+        del query["start"]
+        return redirect(f"{request.path}?{query.urlencode()}#times")
 
     def change_view(self, request, object_id, form_url="", extra_context=None):
         if request.POST.keys() & {"_no_show", "_showed_up"}:

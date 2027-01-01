@@ -1314,14 +1314,13 @@ class AdminTests(Base):
         self.assertEqual(page.context["appointments"], [pending])
         # Open from 9 to 12: the blocker starts after two of the three hours.
         self.assertEqual(agendas[self.red][2]["style"], "left: 66.667%; width: 16.667%")
-        # A free time leads to the form with the room and the time filled in.
-        link = f"/admin/booking/appointment/add/?room={self.red.pk}&start=2027-03-15T10:00"
-        self.assertContains(page, link.replace("&", "&amp;"))
+        # The form for any time keeps the room and the time.
+        link = f"/admin/booking/appointment/add/?manual=1&room={self.red.pk}&start=2027-03-15T10:00"
         form = self.client.get(link).context["adminform"].form
         self.assertEqual(form["start"].value(), datetime(2027, 3, 15, 10))
         self.assertEqual(form["room"].value(), str(self.red.pk))
         self.assertContains(
-            self.client.get("/admin/booking/appointment/add/?start=2027-99-99T10:00"),
+            self.client.get("/admin/booking/appointment/add/?manual=1&start=2027-99-99T10:00"),
             "start_0",
         )
         data = self.form(start_1="10:00")
@@ -1578,6 +1577,109 @@ class AdminTests(Base):
         self.assertContains(
             self.client.post(url, self.form(start_1="09:30")), "already booked"
         )
+
+    def test_book_for_a_customer(self):
+        book_url = reverse("admin:appointment_book")
+        self.assertRedirects(
+            self.client.get(reverse("admin:booking_appointment_add")), book_url
+        )
+        overview = self.client.get(reverse("admin:index"), {"day": MONDAY})
+        self.assertContains(overview, f"{book_url}?day={MONDAY}")
+        self.assertContains(overview, f"{book_url}?room={self.red.pk}&amp;day={MONDAY}")
+
+        def times(**query):
+            page = self.client.get(book_url, {"day": MONDAY, **query})
+            starts = [s for part in page.context["times"].values() for s in part]
+            return [f"{timezone.localtime(s):%H:%M}" for s in starts]
+
+        everything = ["09:00", "09:30", "10:00", "10:30", "11:00"]
+        self.assertEqual(times(), everything)
+        # The notice and the window are only for customers.
+        Business.objects.update(booking_window_days=1, booking_notice_hours=700)
+        self.assertEqual(times(), everything)
+        self.assertEqual(self.times(), [])
+        # A chosen room takes any service.
+        self.assertEqual(times(room=self.blue.pk), everything)
+
+        url = f"{book_url}?day={MONDAY}&start={quote(at(9).isoformat())}"
+        self.assertContains(self.client.get(url), "Existing customer")
+        data = {"who": "existing", "room": self.red.pk, "notes": "By phone"}
+        self.assertContains(self.client.post(url, data), "Choose a customer.")
+        data["customer"] = self.ana.pk
+        self.ana.is_active = False
+        self.ana.save()
+        self.assertContains(self.client.post(url, data), "This customer is blocked.")
+        self.ana.is_active = True
+        self.ana.save()
+        # Only free rooms.
+        page = self.client.post(url, {**data, "room": self.blue.pk})
+        self.assertEqual(list(page.context["form"].errors), ["room"])
+        self.assertFalse(Appointment.objects.exists())
+
+        answer = self.client.post(url, data)
+        self.assertRedirects(answer, f"{reverse('admin:index')}?day={MONDAY}")
+        appointment = Appointment.objects.get()
+        self.assertEqual(
+            (appointment.customer, appointment.room, appointment.start),
+            (self.ana, self.red, at(9)),
+        )
+        self.assertEqual((appointment.status, appointment.notes), ("confirmed", "By phone"))
+        self.assertFalse(appointment.booked_online)
+        self.assertEqual(Notification.objects.get().to, self.ana.email)
+        self.assertEqual(times(), ["10:00", "10:30", "11:00"])
+        # Sent twice, or taken by someone else meanwhile.
+        page = self.client.post(url, data, follow=True)
+        self.assertContains(page, "no longer available")
+        self.assertEqual(Appointment.objects.count(), 1)
+
+        with patch("booking.gcal.busy_times", side_effect=gcal.CalendarError):
+            self.assertContains(self.client.get(book_url), "cannot be checked")
+        for query in ("day=x&start=x", "day=9999-12-31", "month=2027-13-01", "room=x&service=²"):
+            with self.subTest(query=query):
+                page = self.client.get(f"{book_url}?{query}", follow=True)
+                self.assertEqual(page.status_code, 200)
+
+    @override_settings(SOCIALACCOUNT_PROVIDERS=GOOGLE)
+    def test_book_for_a_new_customer(self):
+        book_url = reverse("admin:appointment_book")
+        url = f"{book_url}?day={MONDAY}&start={quote(at(9).isoformat())}"
+        data = {
+            "who": "new",
+            "room": self.red.pk,
+            "first_name": "Eva",
+            "last_name": "Sol",
+            "email": self.ana.email.upper(),
+            "language": "de",
+        }
+        self.assertContains(self.client.post(url, data), "already exists")
+        self.assertContains(self.client.post(url, {**data, "email": ""}), "required")
+        self.assertFalse(Appointment.objects.exists())
+        self.client.post(url, {**data, "email": "Eva@Example.com"})
+        eva = User.objects.get(email="eva@example.com")
+        self.assertEqual((eva.get_full_name(), eva.language), ("Eva Sol", "de"))
+        self.assertFalse(eva.is_staff or eva.has_usable_password())
+        self.assertEqual(eva.appointments.get().start, at(9))
+        # Nobody is added when the time is gone.
+        self.client.post(url, {**data, "email": "late@example.com"})
+        self.assertFalse(User.objects.filter(email="late@example.com").exists())
+        # They find it when they sign in for the first time.
+        self.client.logout()
+        self.google_login("eva@example.com")
+        self.assertEqual(int(self.client.session["_auth_user_id"]), eva.pk)
+        self.assertContains(self.client.get(reverse("appointments")), "09:00")
+
+    def test_who_can_book_for_customers(self):
+        url = f"{reverse('admin:appointment_book')}?day={MONDAY}"
+        url += f"&start={quote(at(9).isoformat())}"
+        helper = User.objects.create_user("helper@example.com", "pw", is_staff=True)
+        self.client.force_login(helper)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        helper.user_permissions.add(Permission.objects.get(codename="add_appointment"))
+        self.assertNotContains(self.client.get(url), "New customer")
+        data = {"who": "new", "room": self.red.pk, "email": "eva@example.com"}
+        self.client.post(url, data)
+        self.assertFalse(User.objects.filter(email="eva@example.com").exists())
+        self.assertFalse(Appointment.objects.exists())
 
     def test_manager_books_any_service_in_any_room(self):
         self.assertNotIn(self.blue, self.service.rooms.all())

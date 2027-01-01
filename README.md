@@ -69,6 +69,13 @@ services, working hours.
   or only once you confirm it. When several customers asked for the same time and
   another room is free, confirming uses that room.
 
+## Booking for customers
+
+**New appointment** in the overview, or a free time in its timeline, offers the free
+times of a service like the site does, without the notice and booking window that
+customers have. Choose an existing customer or add one with a name and an email
+address. For another time, room, duration or price there is a link at the bottom.
+
 ## Changes that affect existing appointments
 
 Disabling or removing a service or room, taking a room away from a service, and

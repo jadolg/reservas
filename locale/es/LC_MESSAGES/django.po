@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 20:36+0100\n"
+"POT-Creation-Date: 2027-01-01 20:59+0100\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -247,6 +247,27 @@ msgstr "Motivo, si la rechazas (opcional)"
 msgid "The customer sees it in the email."
 msgstr "El cliente lo verá en el correo."
 
+msgid "Customer"
+msgstr "Cliente"
+
+msgid "Existing customer"
+msgstr "Cliente existente"
+
+msgid "New customer"
+msgstr "Cliente nuevo"
+
+msgid "Room"
+msgstr "Sala"
+
+msgid "Notes"
+msgstr "Notas"
+
+msgid "Name or email"
+msgstr "Nombre o correo"
+
+msgid "Choose a customer."
+msgstr "Elige un cliente."
+
 msgid "start"
 msgstr "inicio"
 
@@ -255,6 +276,16 @@ msgstr "estado"
 
 msgid "Did not show up"
 msgstr "No se presentó"
+
+msgid "New appointment"
+msgstr "Nueva cita"
+
+#, python-format
+msgid "The appointment is booked. %(customer)s gets an email."
+msgstr "La cita está reservada. %(customer)s recibirá un correo."
+
+msgid "This time is no longer available. Please choose another."
+msgstr "Esta hora ya no está disponible. Elige otra."
 
 msgid "Mark as did not show up"
 msgstr "Marcar como no presentado"
@@ -769,6 +800,12 @@ msgstr "Tienes que volver a conectar tu calendario"
 msgid "Open calendar settings"
 msgstr "Abrir los ajustes del calendario"
 
+msgid "Morning"
+msgstr "Mañana"
+
+msgid "Afternoon"
+msgstr "Tarde"
+
 msgid "Select all"
 msgstr "Seleccionar todo"
 
@@ -785,15 +822,6 @@ msgid ""
 msgstr ""
 "Tu límite de citas próximas es %(limit)s. Cancela una o contáctanos para "
 "reservar otra."
-
-msgid "Morning"
-msgstr "Mañana"
-
-msgid "Afternoon"
-msgstr "Tarde"
-
-msgid "This time is no longer available. Please choose another."
-msgstr "Esta hora ya no está disponible. Elige otra."
 
 msgid "Request sent. We will email you when it is confirmed."
 msgstr "Solicitud enviada. Te escribiremos cuando esté confirmada."
@@ -913,6 +941,33 @@ msgctxt "appointment"
 msgid "Cancel"
 msgstr "Cancelar"
 
+msgid "Service"
+msgstr "Servicio"
+
+msgid "Only in this room"
+msgstr "Solo en esta sala"
+
+msgid "There is no active service with an active room yet."
+msgstr "Todavía no hay ningún servicio activo con una sala activa."
+
+msgid "Previous month"
+msgstr "Mes anterior"
+
+msgid "Next month"
+msgstr "Mes siguiente"
+
+msgid "No free times on this day. Please choose another."
+msgstr "No hay horas libres este día. Elige otro."
+
+msgid "No free times in this month."
+msgstr "No hay horas libres en este mes."
+
+msgid "Book appointment"
+msgstr "Reservar cita"
+
+msgid "Choose any time, room, duration or price"
+msgstr "Elegir cualquier hora, sala, duración o precio"
+
 msgid ""
 "They are not possible after this change. Nothing has been saved yet. If you "
 "continue, the customers get an email."
@@ -940,9 +995,6 @@ msgstr "Historial"
 
 msgid "No appointments."
 msgstr "No hay citas."
-
-msgid "Notes"
-msgstr "Notas"
 
 msgid ""
 "This time was given to someone else meanwhile, so it cannot be confirmed."
@@ -990,9 +1042,6 @@ msgstr "hecho"
 
 msgid "Today"
 msgstr "Hoy"
-
-msgid "New appointment"
-msgstr "Nueva cita"
 
 msgid "Week"
 msgstr "Semana"
@@ -1076,9 +1125,6 @@ msgstr "Elegir otro servicio"
 msgid "No free times"
 msgstr "Sin horas libres"
 
-msgid "No free times on this day. Please choose another."
-msgstr "No hay horas libres este día. Elige otro."
-
 msgid "There are no free times at the moment. Please come back later."
 msgstr "Ahora mismo no hay horas libres. Vuelve más tarde."
 
@@ -1103,17 +1149,8 @@ msgstr "Reservar ahora"
 msgid "Reason"
 msgstr "Motivo"
 
-msgid "Service"
-msgstr "Servicio"
-
-msgid "Room"
-msgstr "Sala"
-
 msgid "Price"
 msgstr "Precio"
-
-msgid "Customer"
-msgstr "Cliente"
 
 msgid "When"
 msgstr "Cuándo"

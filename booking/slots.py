@@ -3,6 +3,7 @@ from datetime import UTC, datetime, time, timedelta
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from . import gcal
 from .models import Appointment, Business, SpecialDay, User, WorkingHours
@@ -66,18 +67,23 @@ def opening_hours(room, day, weekly, special):
     )
 
 
-def free_slots(service, first_day, last_day, fresh=False):
-    """Return {day: {start: [free rooms]}} with an entry for every day."""
+def free_slots(service, first_day, last_day, fresh=False, staff=False, room=None):
+    """Return {day: {start: [free rooms]}} with an entry for every day.
+
+    The notice and the booking window are only for customers. With a room, its free
+    times, also when the service does not normally take place there."""
     business = Business.get()
     now = timezone.now()
-    earliest = now + timedelta(hours=business.booking_notice_hours)
-    latest_day = timezone.localdate() + timedelta(days=business.booking_window_days)
+    earliest, latest_day = now, last_day
+    if not staff:
+        earliest += timedelta(hours=business.booking_notice_hours)
+        latest_day = timezone.localdate() + timedelta(days=business.booking_window_days)
     duration = timedelta(minutes=service.duration_minutes)
     step = timedelta(minutes=business.slot_minutes)
 
     range_start = _at(first_day, time(0))
     range_end = _at(last_day + timedelta(days=1), time(0))
-    rooms = list(service.rooms.filter(active=True))
+    rooms = [room] if room else list(service.rooms.filter(active=True))
     weekly = list(WorkingHours.objects.all())
     special = list(SpecialDay.objects.between(first_day, last_day))
     blocked = gcal.busy_times(range_start, range_end, fresh=fresh)
@@ -109,6 +115,14 @@ def free_slots(service, first_day, last_day, fresh=False):
                     start += step
         result[day] = dict(sorted(slots.items()))
     return result
+
+
+def by_part_of_day(starts):
+    times = {_("Morning"): [], _("Afternoon"): []}
+    morning, afternoon = times.values()
+    for start in starts:
+        (morning if timezone.localtime(start).hour < 12 else afternoon).append(start)
+    return times
 
 
 @transaction.atomic
