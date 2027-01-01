@@ -123,15 +123,6 @@ The calendar token is stored unencrypted in the database: protect your backups.
 `/metrics` needs `METRICS_TOKEN` as a bearer token (`authorization.credentials` in
 the Prometheus configuration). It covers the web container, not the worker.
 
-## Adding payment
-
-- `Appointment` already keeps its own price and currency.
-- Add a `Payment` model with a foreign key to `Appointment`, and a status such as
-  "awaiting payment" to `Appointment.Status` and `Appointment.ACTIVE`. Whether the
-  room stays reserved meanwhile is decided in `Appointment.would_hold_time`.
-- When the provider confirms, set the status and call `save()`. `Appointment.save`
-  is the single place that emails the customer and updates the calendar.
-
 ## Translations
 
 Edit `locale/*/LC_MESSAGES/django.po` and run `mise run messages` (needs gettext).
