@@ -8,6 +8,7 @@
       <h2 class="font-semibold text-xl text-important">{{ original.start|date:"l" }}, {{ original.start|date:"DATE_FORMAT" }}, {{ original.start|time:"H:i" }}–{{ original.end|time:"H:i" }}</h2>
       <p>{{ original.service }}, {{ original.room }}, {{ original.price|floatformat:2 }} {{ original.currency }}</p>
       <div style="overflow-wrap: anywhere">{% include "admin/booking/_customer.html" with customer=original.customer %}</div>
+      <p>{% translate "Booked on" %}: {{ original.created_at|date:"j M Y, H:i" }}</p>
       {% if original.notes %}<p>{% translate "Notes" %}: {{ original.notes|linebreaksbr }}</p>{% endif %}
     </div>
     {% if taken %}<p class="font-medium text-red-700 dark:text-red-400">{% translate "This time was given to someone else meanwhile, so it cannot be confirmed." %}</p>{% endif %}

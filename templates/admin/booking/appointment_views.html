@@ -1,0 +1,8 @@
+{% load i18n %}
+<div class="views">
+  <nav aria-label="{% translate 'Appointments' %}">
+    <a href="{% url 'admin:booking_appointment_changelist' %}"{% if not showing_calendar %} aria-current="page"{% endif %}>{% translate "List" %}</a>
+    <a href="{% url 'admin:appointment_calendar' %}"{% if showing_calendar %} aria-current="page"{% endif %}>{% translate "Calendar" %}</a>
+  </nav>
+  {% if not showing_calendar and not request.GET.o %}<p>{% translate "Closest to today first." %}</p>{% endif %}
+</div>
