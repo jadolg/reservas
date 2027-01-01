@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 19:43+0100\n"
+"POT-Creation-Date: 2027-01-01 20:36+0100\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1002,6 +1002,13 @@ msgstr "Semana anterior"
 
 msgid "Next week"
 msgstr "Semana siguiente"
+
+msgid "Potential revenue"
+msgstr "Ingresos previstos"
+
+msgid "Confirmed appointments of the whole month, without no-shows."
+msgstr ""
+"Citas confirmadas de todo el mes, sin contar a quienes no se presentaron."
 
 msgid "Blocked in your calendar"
 msgstr "Bloqueado en tu calendario"

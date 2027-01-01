@@ -1303,6 +1303,38 @@ class AdminTests(Base):
         answer = self.client.post(link, data)
         self.assertRedirects(answer, "/admin/?day=2027-03-15")
 
+    def test_revenue_of_the_month(self):
+        def add(start, price, status="confirmed", currency="EUR", **more):
+            return Appointment.objects.create(
+                customer=self.ana,
+                service=self.service,
+                room=self.red,
+                start=start,
+                price=price,
+                status=status,
+                currency=currency,
+                **more,
+            )
+
+        def shown(day="2027-03-15"):
+            return self.client.get(reverse("admin:index"), {"day": day}).context["revenue"]
+
+        self.assertEqual(shown(), "0.00 EUR")
+        add(at(9), 50)
+        add(at(9, day=date(2027, 3, 1)), 30)  # over already
+        add(at(23, day=date(2027, 3, 31)), 20, currency="USD")
+        add(at(0, day=date(2027, 4, 1)), 7)
+        add(at(10), 100, status="pending")
+        add(at(11), 100, status="cancelled")
+        add(at(9, day=date(2027, 3, 2)), 100, no_show=True)
+        self.assertEqual(shown(), "80.00 EUR, 20.00 USD")
+        self.assertEqual(shown("2027-04-20"), "7.00 EUR")
+
+        eva = User.objects.create_user("eva@example.com", "pw", is_staff=True)
+        eva.user_permissions.add(Permission.objects.get(codename="view_appointment"))
+        self.client.force_login(eva)
+        self.assertNotContains(self.client.get(reverse("admin:index")), "Potential revenue")
+
     def test_overview_offers_only_the_rest_of_today(self):
         # It is Friday 10:00 in Berlin.
         for day, free in (

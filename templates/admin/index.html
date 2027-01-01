@@ -55,6 +55,18 @@
       <a href="?day={{ next_week|date:'Y-m-d' }}"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span class="sr-only">{% translate "Next week" %}</span></a>
     </nav>
 
+    {% if revenue %}
+      <section class="revenue">
+        <header>
+          <div>
+            <h3 class="text-important">{% translate "Potential revenue" %}, {{ day|date:"YEAR_MONTH_FORMAT" }}</h3>
+            {% translate "Confirmed appointments of the whole month, without no-shows." %}
+          </div>
+          <b class="text-important">{{ revenue }}</b>
+        </header>
+      </section>
+    {% endif %}
+
     {% if timeline %}
       <div class="timeline">
         <div class="hours" aria-hidden="true">{% for hour, left in timeline.labels %}<span style="left: {{ left }}">{{ hour|time:"H:i" }}</span>{% endfor %}</div>
