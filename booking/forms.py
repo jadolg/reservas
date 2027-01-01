@@ -3,6 +3,8 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 from unfold.forms import AdminOwnPasswordChangeForm, AuthenticationForm
 
+from .models import validate_phone
+
 
 class StaffLoginForm(AuthenticationForm):
     def clean(self):
@@ -23,6 +25,12 @@ class SetPasswordForm(AdminOwnPasswordChangeForm):
 
 
 class BookingForm(forms.Form):
+    phone = forms.CharField(
+        label=_("Your phone number"),
+        max_length=30,
+        validators=[validate_phone],
+        widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "tel"}),
+    )
     notes = forms.CharField(
         label=_("Anything we should know?"),
         max_length=1000,

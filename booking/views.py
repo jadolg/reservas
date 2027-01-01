@@ -162,11 +162,11 @@ def confirm(request, service_id):
         return redirect("choose_time", service.pk)
     if request.method != "POST" and request.user.at_booking_limit:
         return _limit_reached(request)
-    form = BookingForm(request.POST or None)
+    form = BookingForm(request.POST or None, initial={"phone": request.user.phone})
     if request.method == "POST" and form.is_valid():
-        if request.user.language != get_language():
-            request.user.language = get_language()
-            request.user.save(update_fields=["language"])
+        request.user.language = get_language()
+        request.user.phone = form.cleaned_data["phone"]
+        request.user.save(update_fields=["language", "phone"])
         try:
             appointment = book(
                 request.user, service, start, form.cleaned_data["notes"]

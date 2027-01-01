@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 00:02+0100\n"
+"POT-Creation-Date: 2027-01-02 00:18+0100\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -402,11 +402,20 @@ msgstr "Calendario conectado. Elige qué calendarios bloquean horas."
 msgid "Bookings"
 msgstr "Reservas"
 
+msgid "Your phone number"
+msgstr "Tu número de teléfono"
+
 msgid "Anything we should know?"
 msgstr "¿Algo que debamos saber?"
 
+msgid "Enter a valid phone number."
+msgstr "Introduce un número de teléfono válido."
+
 msgid "email address"
 msgstr "correo electrónico"
+
+msgid "phone"
+msgstr "teléfono"
 
 msgid "language"
 msgstr "idioma"
@@ -475,9 +484,6 @@ msgstr "Se muestra en la página principal."
 
 msgid "address"
 msgstr "dirección"
-
-msgid "phone"
-msgstr "teléfono"
 
 msgid "email"
 msgstr "correo electrónico"
@@ -1229,6 +1235,9 @@ msgstr ""
 "De tu cuenta de Google: tu nombre, tu correo, el enlace a tu foto de perfil "
 "y el número de la cuenta. Nunca tu contraseña."
 
+msgid "The phone number that you enter when you book."
+msgstr "El número de teléfono que escribes al reservar."
+
 msgid "Your appointments, with the notes you write and whether you came."
 msgstr "Tus citas, con las notas que escribes y si te presentaste."
 
@@ -1239,23 +1248,23 @@ msgid "What it is used for"
 msgstr "Para qué se usa"
 
 msgid ""
-"Only to manage your appointments and to write to you about them. There is no "
-"advertising and no tracking, and your data is not sold."
+"Only to manage your appointments and to write to you or call you about them. "
+"There is no advertising and no tracking, and your data is not sold."
 msgstr ""
-"Solo para gestionar tus citas y escribirte sobre ellas. No hay publicidad ni "
-"seguimiento, y tus datos no se venden."
+"Solo para gestionar tus citas y escribirte o llamarte sobre ellas. No hay "
+"publicidad ni seguimiento, y tus datos no se venden."
 
 msgid "Who else receives it"
 msgstr "Quién más lo recibe"
 
 msgid ""
 "The service that delivers the emails. If the business has connected its "
-"Google calendar, Google also receives your name, your email address and the "
-"notes, because each appointment is added there."
+"Google calendar, Google also receives your name, your email address, your "
+"phone number and the notes, because each appointment is added there."
 msgstr ""
 "El servicio que entrega los correos. Si el negocio ha conectado su "
-"calendario de Google, Google también recibe tu nombre, tu correo y las "
-"notas, porque cada cita se añade allí."
+"calendario de Google, Google también recibe tu nombre, tu correo, tu número "
+"de teléfono y las notas, porque cada cita se añade allí."
 
 msgid "Cookies"
 msgstr "Cookies"
