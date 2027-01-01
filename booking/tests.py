@@ -721,7 +721,7 @@ class SiteTests(Base):
         self.assertContains(self.client.get(reverse("appointments")), "Confirmed")
         url = reverse("cancel", args=[appointment.uid])
 
-        self.client.force_login(self.boss)
+        self.client.force_login(User.objects.create_user("eva@example.com"))
         self.assertEqual(self.client.post(url).status_code, 404)
 
         self.client.force_login(self.ana)
@@ -809,6 +809,32 @@ class FreshInstallTests(Base):
             with self.subTest(email=email, asked=asked):
                 self.client.logout()
                 self.assertEqual(self.google_login(email, asked).url, expected)
+
+    def test_staff_cannot_use_the_booking_pages(self):
+        self.google_login("owner@example.com")
+        service = Service.objects.create(name_en="Massage", duration_minutes=60, price=5)
+        owner = User.objects.get()
+        appointment = Appointment.objects.create(
+            customer=owner,
+            service=service,
+            room=Room.objects.create(name="Red"),
+            start=at(9),
+        )
+        for url in (
+            reverse("home"),
+            reverse("choose_time", args=[service.pk]),
+            reverse("confirm", args=[service.pk]),
+            reverse("appointments"),
+            reverse("cancel", args=[appointment.uid]),
+        ):
+            with self.subTest(url=url):
+                self.assertRedirects(self.client.get(url), reverse("admin:index"))
+        self.client.post(reverse("cancel", args=[appointment.uid]))
+        appointment.refresh_from_db()
+        self.assertEqual(appointment.status, "confirmed")
+        self.assertNotContains(self.client.get(reverse("admin:index")), "Ver el sitio")
+        self.client.logout()
+        self.assertEqual(self.client.get("/").status_code, 200)
 
     def test_password_is_optional(self):
         url = reverse("admin:login")
@@ -1111,7 +1137,6 @@ class AdminTests(Base):
                 Business.objects.update(max_upcoming=business)
                 self.ana.max_upcoming = own
                 self.assertEqual(self.ana.booking_limit, expected)
-        self.assertEqual(self.boss.booking_limit, 0)
 
         url = reverse("admin:booking_user_change", args=[self.ana.pk])
         data = {"email": self.ana.email, "language": "es", "is_active": "on"}
@@ -1409,6 +1434,7 @@ class AdminTests(Base):
                 self.client.post(url, {**data, "logo": logo})
                 self.business.refresh_from_db()
                 self.assertEqual(bool(self.business.logo), accepted, name)
+        self.client.logout()
         self.assertContains(self.client.get("/"), f'src="{self.business.logo.url}"')
 
     def test_missing_mail_server_is_shown(self):
