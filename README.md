@@ -124,12 +124,16 @@ Sign-in and calendar use one OAuth client:
    - `<SITE_URL>/accounts/google/login/callback/`
    - `<SITE_URL>/admin/booking/calendarconnection/callback/`
 4. Put the client id and secret into `.env` and restart.
-5. In the admin open **Calendar → Connect Google Calendar**, then choose the calendar
-   for appointments and any others of the same account that should block time.
+5. In the admin open **Calendar → Connect Google Calendar**, then choose which calendars
+   of the account block time.
+
+Appointments are added to a calendar of their own, "Reservas", which the app creates in
+that account. This way it needs no access to other events, only to when you are busy, and
+Google asks for no verification.
 
 Events shown as "Busy" block bookings in all rooms; events shown as "Free" do
 not. Google creates all-day events as "Free" unless you change that. Appointments
-are copied to the calendar, but changes to them have to be made in the admin. If
+are copied to their calendar, but changes to them have to be made in the admin. If
 Google cannot be reached, nobody can book, so that no blocker is missed.
 
 The calendar token is stored unencrypted in the database: protect your backups.

@@ -720,9 +720,9 @@ class Notification(models.Model):
 
 class CalendarConnection(models.Model):
     refresh_token = models.TextField(editable=False)
-    calendar_id = models.CharField(_("calendar"), max_length=255, default="primary")
+    calendar_id = models.CharField(max_length=255, editable=False)
     busy_calendars = models.JSONField(
-        _("other calendars that block time"), default=list, blank=True
+        _("calendars that block time"), default=list, blank=True
     )
     connected_at = models.DateTimeField(_("connected"), auto_now_add=True)
     last_error = models.TextField(_("last error"), blank=True, editable=False)

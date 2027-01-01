@@ -1,7 +1,8 @@
-"""Google Calendar: busy times block bookings, appointments appear as events."""
+"""Google Calendar: busy times block bookings, appointments are added to a calendar
+of their own."""
 
 import logging
-from datetime import UTC, date, datetime, time
+from datetime import datetime
 from urllib.parse import quote, urlencode
 
 import requests
@@ -20,10 +21,14 @@ AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 API = "https://www.googleapis.com/calendar/v3"
+# With access to the events of other calendars, Google warns that it has not
+# verified the app.
 SCOPES = (
-    "https://www.googleapis.com/auth/calendar.events "
+    "https://www.googleapis.com/auth/calendar.app.created "
+    "https://www.googleapis.com/auth/calendar.events.freebusy "
     "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
 )
+CALENDAR_NAME = "Reservas"
 TOKEN_CACHE_KEY = "gcal-access-token"
 TIMEOUT = 10
 
@@ -78,13 +83,14 @@ def connect(code):
     if not set(SCOPES.split()) <= set(token.get("scope", "").split()):
         raise CalendarError("Not all calendar permissions were granted")
     cache.delete(TOKEN_CACHE_KEY)
-    connection = CalendarConnection.objects.first() or CalendarConnection()
+    connection = CalendarConnection.objects.first() or CalendarConnection(
+        busy_calendars=["primary"]
+    )
     connection.refresh_token = token["refresh_token"]
     connection.last_error = ""
+    connection.calendar_id = _own_calendar(connection)
     # Keep the chosen calendars, unless this is another account without them.
-    available = {calendar for calendar, _name, _writable in list_calendars(connection)}
-    if connection.calendar_id not in available:
-        connection.calendar_id = "primary"
+    available = {calendar for calendar, _name in list_calendars(connection)}
     connection.busy_calendars = [
         calendar for calendar in connection.busy_calendars if calendar in available
     ]
@@ -157,88 +163,73 @@ def _call(connection, method, path, ok=(), **kwargs):
     return response
 
 
+def _calendar_list(connection):
+    return _call(
+        connection, "GET", "/users/me/calendarList", params={"maxResults": 250}
+    ).json().get("items", [])
+
+
 def list_calendars(connection):
-    """(id, name, whether events can be added) of each calendar."""
-    response = _call(
-        connection,
-        "GET",
-        "/users/me/calendarList",
-        params={"minAccessRole": "reader", "maxResults": 250},
-    )
+    """(id, name) of each calendar that can block time."""
     return [
         # "primary" and the address are the same calendar.
         (
             "primary" if item.get("primary") else item["id"],
             item.get("summaryOverride") or item["summary"],
-            item["accessRole"] in ("writer", "owner"),
         )
-        for item in response.json().get("items", [])
+        for item in _calendar_list(connection)
+        # Our appointments occupy one room, not the whole place.
+        if item["id"] != connection.calendar_id
     ]
+
+
+def _own_calendar(connection):
+    """The id of the calendar for appointments, which is created if necessary."""
+    for item in _calendar_list(connection):
+        # The address tells apart several sites that use the same account.
+        if item.get("description") == settings.SITE_URL:
+            path = f"/calendars/{quote(item['id'], safe='')}"
+            if _call(connection, "GET", path, ok=(403, 404)).ok:
+                return item["id"]
+    calendar = {
+        "summary": CALENDAR_NAME,
+        "description": settings.SITE_URL,
+        "timeZone": settings.TIME_ZONE,
+    }
+    return _call(connection, "POST", "/calendars", json=calendar).json()["id"]
 
 
 def _events_path(calendar_id):
     return f"/calendars/{quote(calendar_id, safe='')}/events"
 
 
-def _moment(value):
-    if "dateTime" in value:
-        return datetime.fromisoformat(value["dateTime"]).astimezone(UTC)
-    midnight = datetime.combine(date.fromisoformat(value["date"]), time(0))
-    return timezone.make_aware(midnight, timezone.get_default_timezone()).astimezone(
-        UTC
-    )
-
-
-def _blocks(event):
-    ours = event.get("extendedProperties", {}).get("private", {}).get("reservas")
-    declined = any(
-        guest.get("self") and guest.get("responseStatus") == "declined"
-        for guest in event.get("attendees", [])
-    )
-    return not (
-        ours
-        or declined
-        or event.get("status") == "cancelled"
-        or event.get("transparency") == "transparent"
-        or event.get("eventType") in ("workingLocation", "birthday")
-    )
-
-
 def busy_times(start, end, fresh=False):
-    """Blockers in the chosen calendars as (start, end) pairs. Our own events are
-    left out: they occupy one room, not the whole place."""
+    """Blockers in the chosen calendars as (start, end) pairs."""
     connection = CalendarConnection.objects.first()
-    if connection is None:
+    if connection is None or not connection.busy_calendars:
         return []
-    calendars = sorted({connection.calendar_id, *connection.busy_calendars})
+    calendars = sorted(connection.busy_calendars)
     key = f"gcal-busy-{hash((*calendars, start, end))}"
     if not fresh and (cached := cache.get(key)) is not None:
         return cached
+    query = {
+        "timeMin": start.isoformat(),
+        "timeMax": end.isoformat(),
+        "items": [{"id": calendar} for calendar in calendars],
+    }
+    answers = _call(connection, "POST", "/freeBusy", json=query).json()["calendars"]
+    errors = {name: a["errors"] for name, a in answers.items() if a.get("errors")}
+    if errors or len(answers) < len(calendars):
+        message = f"Busy times are missing: {errors}"
+        _record_error(connection, message)
+        raise CalendarError(message)
     busy = [
-        (_moment(event["start"]), _moment(event["end"]))
-        for calendar in calendars
-        for event in _events(connection, calendar, start, end)
-        if _blocks(event)
+        (datetime.fromisoformat(block["start"]), datetime.fromisoformat(block["end"]))
+        for answer in answers.values()
+        for block in answer["busy"]
     ]
     cache.set(key, busy, 60)
     return busy
-
-
-def _events(connection, calendar_id, start, end):
-    params = {
-        "timeMin": start.isoformat(),
-        "timeMax": end.isoformat(),
-        "singleEvents": "true",
-        "maxResults": 2500,
-    }
-    while True:
-        data = _call(
-            connection, "GET", _events_path(calendar_id), params=params
-        ).json()
-        yield from data.get("items", [])
-        if not data.get("nextPageToken"):
-            return
-        params = {**params, "pageToken": data["nextPageToken"]}
 
 
 def _push(connection, appointment):
@@ -281,7 +272,13 @@ def _push(connection, appointment):
     # Choosing the event id ourselves makes a retry update the same event.
     response = _call(connection, "PUT", f"{path}/{event_id}", ok=(404,), json=event)
     if response.status_code == 404:
-        _call(connection, "POST", path, json=event)
+        response = _call(connection, "POST", path, ok=(404,), json=event)
+    if response.status_code == 404:
+        # The calendar was deleted in Google. Saving also sends the other
+        # appointments again.
+        connection.calendar_id = _own_calendar(connection)
+        connection.save(update_fields=["calendar_id"])
+        _call(connection, "POST", _events_path(connection.calendar_id), json=event)
 
 
 def push_changes():
