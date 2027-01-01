@@ -12,7 +12,7 @@ dependencies = [
     "django-modeltranslation>=0.20.6",
     "django-unfold>=0.113",
     "gunicorn>=27",
-    "psycopg[binary]>=3.3",
+    "psycopg[binary]>=3.3.11",
     "requests>=2.32",
     "whitenoise>=6.12",
 ]
