@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 19:30+0100\n"
+"POT-Creation-Date: 2027-01-01 19:43+0100\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -176,6 +176,9 @@ msgstr "Leistungen"
 msgid "duration"
 msgstr "Dauer"
 
+msgid "price"
+msgstr "Preis"
+
 msgid "days"
 msgstr "Tage"
 
@@ -254,9 +257,6 @@ msgstr "Status"
 
 msgid "Did not show up"
 msgstr "Nicht erschienen"
-
-msgid "price"
-msgstr "Preis"
 
 msgid "Mark as did not show up"
 msgstr "Als nicht erschienen markieren"
@@ -393,6 +393,9 @@ msgstr "Team"
 msgid "The file is too large. The limit is 2 MB."
 msgstr "Die Datei ist zu groß. Die Grenze liegt bei 2 MB."
 
+msgid "Use a code such as EUR."
+msgstr "Bitte einen Code wie EUR verwenden."
+
 msgid "logo"
 msgstr "Logo"
 
@@ -441,9 +444,6 @@ msgstr ""
 
 msgid "currency"
 msgstr "Währung"
-
-msgid "Use a code such as EUR."
-msgstr "Bitte einen Code wie EUR verwenden."
 
 msgid "time between start times"
 msgstr "Abstand zwischen Startzeiten"
@@ -505,6 +505,9 @@ msgstr "Es gibt bereits einen Raum mit diesem Namen."
 
 msgid "duration (minutes)"
 msgstr "Dauer (Minuten)"
+
+msgid "Leave empty to use the currency of the business."
+msgstr "Leer lassen, um die Währung des Unternehmens zu verwenden."
 
 msgid "Where this service can take place."
 msgstr "Wo diese Leistung stattfinden kann."
@@ -630,8 +633,11 @@ msgstr "Ende"
 msgid "Leave empty to use the service's duration."
 msgstr "Leer lassen, um die Dauer der Leistung zu verwenden."
 
-msgid "Leave empty to use the service's price."
-msgstr "Leer lassen, um den Preis der Leistung zu verwenden."
+msgid "Leave empty to use the price and currency of the service."
+msgstr "Leer lassen, um Preis und Währung der Leistung zu verwenden."
+
+msgid "Leave empty to use the currency of the service."
+msgstr "Leer lassen, um die Währung der Leistung zu verwenden."
 
 msgid "notes"
 msgstr "Notizen"

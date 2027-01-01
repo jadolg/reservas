@@ -13,7 +13,7 @@
       <li>
         <div class="service-head">
           <h3>{{ service.name }}</h3>
-          <p class="price"><span>{{ service.duration }}</span> <strong>{{ service.price|floatformat:2 }} {{ business.currency }}</strong></p>
+          <p class="price"><span>{{ service.duration }}</span> <strong>{{ service.price|floatformat:2 }} {{ service.price_currency }}</strong></p>
         </div>
         {% if service.description %}<div class="about">{{ service.description|linebreaks }}</div>{% endif %}
         {% if service.next_day %}

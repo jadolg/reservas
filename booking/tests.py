@@ -930,6 +930,74 @@ class LanguageTests(Base):
             self.assertEqual([code for code, _name in choices], ["es"])
 
 
+class CurrencyTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.photos = Service.objects.create(
+            name_en="Photos", duration_minutes=60, price=20, currency="USD"
+        )
+        self.photos.rooms.add(self.blue)
+
+    def test_customers_see_the_currency_of_the_service(self):
+        home = self.client.get("/")
+        self.assertContains(home, "50.00 EUR")
+        self.assertContains(home, "20.00 USD")
+        page = self.client.get(reverse("choose_time", args=[self.photos.pk]))
+        self.assertContains(page, "20.00 USD")
+        Business.objects.update(currency="CUP")
+        home = self.client.get("/")
+        self.assertContains(home, "50.00 CUP")
+        self.assertContains(home, "20.00 USD")
+
+        self.client.force_login(self.ana)
+        url = reverse("confirm", args=[self.photos.pk])
+        page = self.client.get(f"{url}?start={quote(at(9).isoformat())}")
+        self.assertContains(page, "20.00 USD")
+        appointment = book(self.ana, self.photos, at(9))
+        self.assertEqual((appointment.price, appointment.currency), (20, "USD"))
+        message = Notification.objects.get(to=self.ana.email)
+        self.assertIn("20,00 USD", message.body)
+        # What was agreed stays when the service changes.
+        self.photos.currency = ""
+        self.photos.save()
+        appointment.save()
+        self.assertEqual(appointment.currency, "USD")
+
+    def test_manager(self):
+        self.client.force_login(self.boss)
+        services = self.client.get(reverse("admin:booking_service_changelist"))
+        self.assertContains(services, "20.00 USD")
+        self.assertContains(services, "50.00 EUR")
+        add = reverse("admin:booking_appointment_add")
+        data = {
+            "customer": self.ana.pk,
+            "service": self.photos.pk,
+            "room": self.blue.pk,
+            "start_0": "2027-03-15",
+            "start_1": "09:00",
+            "status": "confirmed",
+        }
+        page = self.client.post(add, {**data, "currency": "dollars"})
+        self.assertEqual(list(page.context["adminform"].form.errors), ["currency"])
+        self.client.post(add, data)
+        appointment = Appointment.objects.get()
+        self.assertEqual((appointment.price, appointment.currency), (20, "USD"))
+
+        change = reverse("admin:booking_appointment_change", args=[appointment.pk])
+        for price, currency, expected in (
+            ("15", "", (15, "USD")),
+            ("15", "EUR", (15, "EUR")),
+            # Both come from the service, never its price in another currency.
+            ("", "EUR", (20, "USD")),
+        ):
+            with self.subTest(price=price, currency=currency):
+                self.client.post(
+                    f"{change}?edit=1", {**data, "price": price, "currency": currency}
+                )
+                appointment.refresh_from_db()
+                self.assertEqual((appointment.price, appointment.currency), expected)
+
+
 class BookingLimitTests(Base):
     def setUp(self):
         super().setUp()

@@ -140,6 +140,9 @@ def validate_logo_size(file):
         raise ValidationError(_("The file is too large. The limit is 2 MB."))
 
 
+validate_currency = RegexValidator(r"^[A-Z]{3}$", _("Use a code such as EUR."))
+
+
 class Business(models.Model):
     name = models.CharField(_("name"), max_length=100, default="Reservas")
     logo = models.FileField(
@@ -192,7 +195,7 @@ class Business(models.Model):
         _("currency"),
         max_length=3,
         default="EUR",
-        validators=[RegexValidator(r"^[A-Z]{3}$", _("Use a code such as EUR."))],
+        validators=[validate_currency],
     )
     slot_minutes = models.PositiveSmallIntegerField(
         _("time between start times"),
@@ -337,6 +340,13 @@ class Service(Removable):
     price = models.DecimalField(
         _("price"), max_digits=9, decimal_places=2, validators=[MinValueValidator(0)]
     )
+    currency = models.CharField(
+        _("currency"),
+        max_length=3,
+        blank=True,
+        validators=[validate_currency],
+        help_text=_("Leave empty to use the currency of the business."),
+    )
     rooms = models.ManyToManyField(
         Room,
         verbose_name=_("rooms"),
@@ -360,6 +370,10 @@ class Service(Removable):
         help_text=_("Only matters for bookings that wait for your approval."),
     )
     active = models.BooleanField(_("active"), default=True)
+
+    @property
+    def price_currency(self):
+        return self.currency or Business.get().currency
 
     @property
     def holds_requests(self):
@@ -565,9 +579,15 @@ class Appointment(models.Model):
         decimal_places=2,
         blank=True,
         validators=[MinValueValidator(0)],
-        help_text=_("Leave empty to use the service's price."),
+        help_text=_("Leave empty to use the price and currency of the service."),
     )
-    currency = models.CharField(_("currency"), max_length=3, editable=False)
+    currency = models.CharField(
+        _("currency"),
+        max_length=3,
+        blank=True,
+        validators=[validate_currency],
+        help_text=_("Leave empty to use the currency of the service."),
+    )
     status = models.CharField(
         _("status"), max_length=10, choices=Status, default=Status.CONFIRMED
     )
@@ -646,7 +666,8 @@ class Appointment(models.Model):
             self.duration_minutes = self.service.duration_minutes
         if self.price is None:
             self.price = self.service.price
-        self.currency = self.currency or Business.get().currency
+            self.currency = ""
+        self.currency = self.currency or self.service.price_currency
         self.end = self.start + timedelta(minutes=self.duration_minutes)
         self.calendar_dirty = True
 

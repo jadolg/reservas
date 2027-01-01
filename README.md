@@ -62,8 +62,8 @@ services, working hours.
   of the room. One entry can cover several days; add two for a lunch break.
 - **Special days**: holidays (no times) or different hours on certain dates, once or
   every year. Past ones are hidden; use the filter to see them.
-- **Services**: name, price, duration, the rooms where it is possible, and
-  whether you approve each booking.
+- **Services**: name, price (in another currency if needed), duration, the
+  rooms where it is possible, and whether you approve each booking.
 - **Requests reserve the time** (Business, and optionally per service): whether a
   booking that waits for approval takes its time and is in the calendar right away,
   or only once you confirm it. When several customers asked for the same time and

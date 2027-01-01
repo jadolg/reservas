@@ -760,13 +760,13 @@ class RoomAdmin(RemovableAdmin, ModelAdmin):
 
 @admin.register(Service)
 class ServiceAdmin(EnabledLanguages, RoomCheckboxes, RemovableAdmin, ModelAdmin, TabbedTranslationAdmin):
-    list_display = ["name", "duration", "price", "requires_approval", "active"]
+    list_display = ["name", "duration", "cost", "requires_approval", "active"]
     list_filter = ["active", "rooms"]
     fields = [
         "name",
         "description",
         "duration_minutes",
-        "price",
+        ("price", "currency"),
         "rooms",
         "requires_approval",
         "requests_hold_time",
@@ -783,6 +783,10 @@ class ServiceAdmin(EnabledLanguages, RoomCheckboxes, RemovableAdmin, ModelAdmin,
     @admin.display(description=_("duration"), ordering="duration_minutes")
     def duration(self, service):
         return service.duration
+
+    @admin.display(description=_("price"), ordering="price")
+    def cost(self, service):
+        return f"{localize(service.price)} {service.price_currency}"
 
 
 @admin.register(WorkingHours)
@@ -1037,7 +1041,8 @@ class AppointmentAdmin(ModelAdmin):
         "customer",
         ("service", "room"),
         "start",
-        ("duration_minutes", "price"),
+        "duration_minutes",
+        ("price", "currency"),
         "status",
         "notes",
     ]
