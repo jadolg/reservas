@@ -135,6 +135,13 @@ the Prometheus configuration). It covers the web container, not the worker.
 Edit `locale/*/LC_MESSAGES/django.po` and run `mise run messages` (needs gettext).
 Missing texts of the admin itself are in `locale_unfold`. Names and descriptions of services are translated in the admin.
 
+## Releases
+
+Every pull request runs the tests and starts the Docker image for amd64 and arm64.
+Pushing a tag does the same and then publishes `ghcr.io/jadolg/reservas`:
+
+    git tag v1.0.0 && git push origin v1.0.0
+
 ## License
 
 Copyright (c) 2027 Jorge Alberto Díaz Orozco. Licensed under the

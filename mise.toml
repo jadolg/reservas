@@ -46,6 +46,13 @@ run = "uv run manage.py worker"
 description = "Run the tests"
 run = "uv run manage.py test --noinput"
 
+[tasks.lint]
+description = "Look for mistakes and missing migrations"
+run = [
+  "uvx ruff check --select F,E9 .",
+  "uv run manage.py makemigrations --check --dry-run",
+]
+
 [tasks.messages]
 description = "Extract and compile translations (needs gettext)"
 run = [
