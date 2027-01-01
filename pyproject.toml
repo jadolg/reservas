@@ -8,7 +8,7 @@ dependencies = [
     # django-prometheus 2.5 does not support Django 6.1 yet
     "django>=6.0.11,<6.1",
     "django-prometheus>=2.5",
-    "django-allauth[socialaccount]>=65.23",
+    "django-allauth[socialaccount]>=65.23.4",
     "django-modeltranslation>=0.20.6",
     "django-unfold>=0.113",
     "gunicorn>=27",
