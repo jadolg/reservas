@@ -121,7 +121,9 @@ class Base(TestCase):
         return [bool(re.search(r"\schecked[\s>]", box)) for box in boxes]
 
     def connect_calendar(self):
-        return_value = CalendarConnection(refresh_token="refresh")
+        return_value = CalendarConnection(
+            refresh_token="refresh", calendar_id="own", busy_calendars=["primary"]
+        )
         return_value.save()
         return return_value
 
@@ -405,12 +407,9 @@ def response(status=200, **data):
     return Mock(status_code=status, ok=status < 400, json=lambda: data, text="")
 
 
-def event(start, end, **extra):
-    return {
-        "start": {"dateTime": start.isoformat()},
-        "end": {"dateTime": end.isoformat()},
-        **extra,
-    }
+def busy(*blocks):
+    blocks = [{"start": s.isoformat(), "end": e.isoformat()} for s, e in blocks]
+    return response(calendars={"primary": {"busy": blocks}})
 
 
 @patch("booking.gcal.requests.post", return_value=response(access_token="t", expires_in=3600))
@@ -420,33 +419,18 @@ class CalendarTests(Base):
         self.connection = self.connect_calendar()
 
     def test_blockers(self, _post):
-        tuesday = MONDAY + timedelta(days=1)
-        items = [
-            event(at(9), at(10)),
-            event(at(10), at(11), transparency="transparent"),
-            event(at(10), at(11), status="cancelled"),
-            event(at(10), at(11), attendees=[{"self": True, "responseStatus": "declined"}]),
-            event(at(10), at(11), extendedProperties={"private": {"reservas": "1"}}),
-            {
-                "start": {"date": tuesday.isoformat()},
-                "end": {"date": (tuesday + timedelta(days=1)).isoformat()},
-            },
-        ]
-        pages = [
-            response(items=items[:3], nextPageToken="2"),
-            response(items=items[3:]),
-        ]
-        with patch("booking.gcal.requests.request", side_effect=pages):
-            slots = free_slots(self.service, MONDAY, tuesday)
+        blocked = busy((at(9), at(10)), (at(0) + timedelta(days=1), at(0) + timedelta(days=2)))
+        with patch("booking.gcal.requests.request", return_value=blocked):
+            slots = free_slots(self.service, MONDAY, MONDAY + timedelta(days=1))
         self.assertEqual(
             [timezone.localtime(s).hour for s in slots[MONDAY]], [10, 10, 11]
         )
-        self.assertEqual(slots[tuesday], {})
+        self.assertEqual(slots[MONDAY + timedelta(days=1)], {})
 
     def test_blocker_added_after_the_page_was_shown(self, _post):
-        with patch("booking.gcal.requests.request", return_value=response(items=[])):
+        with patch("booking.gcal.requests.request", return_value=busy()):
             self.assertIn("09:00", self.times())
-        blocked = response(items=[event(at(9), at(12))])
+        blocked = busy((at(9), at(12)))
         with patch("booking.gcal.requests.request", return_value=blocked):
             with self.assertRaises(SlotTaken):
                 book(self.ana, self.service, at(9))
@@ -461,87 +445,91 @@ class CalendarTests(Base):
         page = self.client.get(reverse("choose_time", args=[self.service.pk]))
         self.assertContains(page, "cannot check free times")
 
-    def test_other_calendars_block_time_too(self, _post):
-        self.connection.calendar_id = "salon"
-        self.connection.busy_calendars = ["private", "salon"]
+    def test_every_calendar_has_to_answer(self, _post):
+        self.connection.busy_calendars = ["primary", "team"]
         self.connection.save()
-
-        def answer(_method, url, **_kwargs):
-            items = [event(at(10), at(11))] if "private" in url else []
-            return response(items=items)
-
-        with patch("booking.gcal.requests.request", side_effect=answer) as request:
+        free, taken = {"busy": []}, busy((at(10), at(11))).json()["calendars"]["primary"]
+        answer = response(calendars={"primary": free, "team": taken})
+        with patch("booking.gcal.requests.request", return_value=answer) as request:
             self.assertEqual(self.times(), ["09:00", "11:00"])
-        self.assertEqual(request.call_count, 2)
+        items = request.call_args.kwargs["json"]["items"]
+        self.assertEqual(items, [{"id": "primary"}, {"id": "team"}])
         # One of them cannot be read: nobody may book over a blocker in it.
-        cache.clear()
-        answers = [response(404), response(items=[])]
-        with patch("booking.gcal.requests.request", side_effect=answers):
-            with self.assertRaises(gcal.CalendarError):
-                self.times()
+        unknown = {"busy": [], "errors": [{"reason": "notFound"}]}
+        for calendars in ({"primary": free, "team": unknown}, {"primary": free}):
+            cache.clear()
+            answer = response(calendars=calendars)
+            with patch("booking.gcal.requests.request", return_value=answer):
+                with self.assertRaises(gcal.CalendarError):
+                    self.times()
+        self.connection.refresh_from_db()
+        self.assertIn("missing", self.connection.last_error)
 
-    def test_appointments_move_to_another_calendar(self, _post):
-        with patch("booking.gcal.requests.request", return_value=response(items=[])):
-            appointment = book(self.ana, self.service, at(9))
-        stale = Appointment.objects.get(pk=appointment.pk)
-        with patch("booking.gcal.requests.request", return_value=response()):
-            gcal.push_changes()
-        stale.save()
-        self.connection.calendar_id = "salon"
-        self.connection.save()
-        answers = [response(), response(404), response()]
+    def test_deleted_calendar_is_created_again(self, _post):
+        with patch("booking.gcal.requests.request", return_value=busy()):
+            first = book(self.ana, self.service, at(9))
+            second = book(self.ana, self.service, at(10))
+        gone, new = response(404), response(id="new")
+        answers = [gone, gone, response(items=[]), new, response()]  # first
+        answers += [gone, response()]  # second
+        answers += [response()] * 4  # both again, as saving marks them
         with patch("booking.gcal.requests.request", side_effect=answers) as request:
             gcal.push_changes()
             gcal.push_changes()
-        calls = [(c.args[0], c.args[1].split("/")[6]) for c in request.call_args_list]
+        created = [
+            c.kwargs["json"]
+            for c in request.call_args_list
+            if c.args[1].endswith("/calendars")
+        ]
         self.assertEqual(
-            calls, [("DELETE", "primary"), ("PUT", "salon"), ("POST", "salon")]
+            [(c["summary"], c["description"]) for c in created],
+            [("Reservas", settings.SITE_URL)],
         )
+        for appointment in (first, second):
+            appointment.refresh_from_db()
+            self.assertEqual(appointment.event_calendar, "new")
+            self.assertFalse(appointment.calendar_dirty)
 
     def test_choosing_calendars(self, _post):
         self.client.force_login(self.boss)
         url = reverse("admin:booking_calendarconnection_change", args=[1])
         listed = response(
             items=[
-                {"id": "me@x", "summary": "Me", "primary": True, "accessRole": "owner"},
-                {"id": "salon", "summary": "Salon", "accessRole": "writer"},
-                {"id": "team", "summary": "Team", "accessRole": "reader"},
+                {"id": "me@x", "summary": "Me", "primary": True},
+                {"id": "own", "summary": "Reservas", "description": settings.SITE_URL},
+                {"id": "team", "summary": "Team"},
             ]
         )
+        data = {"busy_calendars": ["primary", "team"]}
         with patch("booking.gcal.requests.request", return_value=listed):
-            fields = self.client.get(url).context["adminform"].form.fields
-            data = {"calendar_id": "salon", "busy_calendars": ["primary", "team"]}
+            field = self.client.get(url).context["adminform"].form.fields["busy_calendars"]
             self.client.post(url, data)
-        main, others = fields["calendar_id"].choices, fields["busy_calendars"].choices
-        self.assertEqual([c for c, _name in main], ["primary", "salon"])
-        self.assertEqual([c for c, _name in others], ["primary", "salon", "team"])
+        self.assertEqual(field.choices, [("primary", "Me"), ("team", "Team")])
         self.connection.refresh_from_db()
-        self.assertEqual(self.connection.calendar_id, "salon")
         self.assertEqual(self.connection.busy_calendars, ["primary", "team"])
 
         # Google does not answer: saving must not lose what was chosen.
         with patch("booking.gcal.requests.request", return_value=response(503)):
             page = self.client.get(url)
             self.client.post(url, data)
-        self.assertEqual(len(self.ticked(page, "busy_calendars")), 2)
+        self.assertEqual(self.ticked(page, "busy_calendars"), [True, True])
         self.connection.refresh_from_db()
         self.assertEqual(self.connection.busy_calendars, ["primary", "team"])
 
-        # Connecting again keeps the choice as far as the account has it.
+        # Connecting again keeps the calendars as far as the account has them.
         token = {"refresh_token": "new", "scope": gcal.SCOPES}
         token |= {"access_token": "t", "expires_in": 3600}
+        less = response(items=listed.json()["items"][:2])
         with (
             patch("booking.gcal._token_request", return_value=token),
-            patch(
-                "booking.gcal.requests.request",
-                return_value=response(items=listed.json()["items"][:2]),
-            ),
+            patch("booking.gcal.requests.request", return_value=less) as request,
         ):
             gcal.connect("code")
+        self.assertEqual({c.args[0] for c in request.call_args_list}, {"GET"})
         self.connection.refresh_from_db()
         self.assertEqual(
             (self.connection.refresh_token, self.connection.calendar_id),
-            ("new", "salon"),
+            ("new", "own"),
         )
         self.assertEqual(self.connection.busy_calendars, ["primary"])
 
@@ -549,23 +537,23 @@ class CalendarTests(Base):
         self.service.requires_approval = True
         self.service.requests_hold_time = False
         self.service.save()
-        with patch("booking.gcal.requests.request", return_value=response(items=[])):
+        with patch("booking.gcal.requests.request", return_value=busy()):
             appointment = book(self.ana, self.service, at(9))
         with patch("booking.gcal.requests.request", return_value=response(404)) as request:
             gcal.push_changes()
         self.assertEqual([c.args[0] for c in request.call_args_list], ["DELETE"])
-        blocked = response(items=[event(at(9), at(12))])
+        blocked = busy((at(9), at(12)))
         with patch("booking.gcal.requests.request", return_value=blocked):
             with self.assertRaises(SlotTaken):
                 confirm(Appointment.objects.get(pk=appointment.pk))
-        with patch("booking.gcal.requests.request", return_value=response(items=[])):
+        with patch("booking.gcal.requests.request", return_value=busy()):
             confirm(Appointment.objects.get(pk=appointment.pk))
         with patch("booking.gcal.requests.request", return_value=response()) as request:
             gcal.push_changes()
         self.assertEqual([c.args[0] for c in request.call_args_list], ["PUT"])
 
     def test_push(self, _post):
-        with patch("booking.gcal.requests.request", return_value=response(items=[])):
+        with patch("booking.gcal.requests.request", return_value=busy()):
             appointment = book(self.ana, self.service, at(9))
         answers = [response(404), response()]
         with patch("booking.gcal.requests.request", side_effect=answers) as request:
@@ -1247,7 +1235,7 @@ class AdminTests(Base):
         for name in ("appointment", "service", "workinghours", "specialday", "user", "staff"):
             urls.append(reverse(f"admin:booking_{name}_add"))
         offline = patch("booking.gcal.busy_times", return_value=[])
-        calendars = patch("booking.gcal.list_calendars", return_value=[("a", "Work", True)])
+        calendars = patch("booking.gcal.list_calendars", return_value=[("a", "Work")])
         with offline, calendars:
             urls.append(reverse("admin:booking_calendarconnection_changelist"))
             urls.append(reverse("admin:booking_calendarconnection_change", args=[1]))
@@ -1770,7 +1758,10 @@ class AdminTests(Base):
         granted |= {"access_token": "t", "expires_in": 3600}
         with (
             patch("booking.gcal._token_request", return_value=granted),
-            patch("booking.gcal.requests.request", return_value=response(items=[])),
+            patch(
+                "booking.gcal.requests.request",
+                return_value=response(items=[], id="own"),
+            ),
         ):
             self.client.get(connect)
             self.client.get(callback, {"state": "forged", "code": "c"})
@@ -1778,7 +1769,10 @@ class AdminTests(Base):
             self.assertIn("accounts.google.com", self.client.get(connect).url)
             state = self.client.session["calendar_state"]
             self.client.get(callback, {"state": state, "code": "c"})
-        self.assertEqual(CalendarConnection.objects.get().refresh_token, "r")
+        connection = CalendarConnection.objects.get()
+        self.assertEqual(
+            (connection.refresh_token, connection.calendar_id), ("r", "own")
+        )
 
         # The button is only offered when it is needed.
         page = reverse("admin:booking_calendarconnection_changelist")

@@ -1570,41 +1570,32 @@ class NotificationAdmin(ModelAdmin):
 class CalendarForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if "calendar_id" not in self.fields:
+        if "busy_calendars" not in self.fields:
             return
         try:
-            calendars = gcal.list_calendars(self.instance)
+            names = dict(gcal.list_calendars(self.instance))
         except gcal.CalendarError:
-            calendars = []
-
-        def choices(current, writable):
-            names = {c: name for c, name, can_write in calendars if can_write or not writable}
-            # What is chosen stays visible, also when Google does not list it.
-            return [*names.items(), *((c, c) for c in current if c not in names)]
-
-        self.fields["calendar_id"] = forms.ChoiceField(
-            label=_("Calendar for appointments"),
-            choices=choices([self.instance.calendar_id], writable=True),
-            widget=UnfoldAdminSelectWidget,
-            help_text=_(
-                "Appointments are added to this calendar, and its busy events always "
-                "block bookings. If you change it, upcoming appointments move."
-            ),
-        )
+            names = {}
+        # What is chosen stays visible, also when Google does not list it.
+        names = {c: c for c in self.instance.busy_calendars} | names
         self.fields["busy_calendars"] = forms.MultipleChoiceField(
             label=self.fields["busy_calendars"].label,
-            choices=choices(self.instance.busy_calendars, writable=False),
+            choices=list(names.items()),
             widget=SelectAllWidget,
             required=False,
-            help_text=_("Busy events in these calendars block bookings too."),
+            help_text=_(
+                "Busy events in these calendars block bookings in all rooms. "
+                "Appointments are added to a calendar of their own, “%(name)s”."
+            )
+            % {"name": gcal.CALENDAR_NAME},
         )
 
 
 @admin.register(CalendarConnection)
 class CalendarConnectionAdmin(ModelAdmin):
     form = CalendarForm
-    list_display = ["__str__", "calendar_id", "connected_at", "state"]
-    fields = ["calendar_id", "busy_calendars", "connected_at", "last_error"]
+    list_display = ["__str__", "connected_at", "state"]
+    fields = ["busy_calendars", "connected_at", "last_error"]
     readonly_fields = ["connected_at", "last_error"]
     actions_list = ["connect"]
 
@@ -1674,7 +1665,7 @@ class CalendarConnectionAdmin(ModelAdmin):
                 request, _("The calendar was not connected.") + f" ({error})"
             )
             return redirect("admin:booking_calendarconnection_changelist")
-        messages.success(request, _("Calendar connected. Check that it is the right one."))
+        messages.success(request, _("Calendar connected. Choose which calendars block time."))
         return redirect("admin:booking_calendarconnection_change", 1)
 
     def delete_model(self, request, obj):
