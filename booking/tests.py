@@ -1549,6 +1549,39 @@ class AdminTests(Base):
         self.client.post(reverse("admin:booking_staff_add"), data)
         return User.objects.get(email=data["email"].lower())
 
+    def test_save_contact(self):
+        self.ana.first_name, self.ana.last_name = "Ána\nTEL:1", "Pérez; Gil"
+        self.ana.phone = "+53 5540 2920"
+        self.ana.save()
+        url = reverse("admin:customer_contact", args=[self.ana.pk])
+        self.client.force_login(self.boss)
+        page = self.client.get(reverse("admin:booking_user_change", args=[self.ana.pk]))
+        self.assertContains(page, url)
+        answer = self.client.get(url)
+        self.assertEqual(answer["Content-Type"], "text/vcard; charset=utf-8")
+        self.assertEqual(
+            answer.content.decode().split("\r\n"),
+            [
+                "BEGIN:VCARD",
+                "VERSION:3.0",
+                "N:Pérez\\; Gil;Ána TEL:1;;;",
+                "FN:Ána TEL:1 Pérez\\; Gil",
+                f"EMAIL:{self.ana.email}",
+                "TEL;TYPE=CELL:+53 5540 2920",
+                "END:VCARD",
+                "",
+            ],
+        )
+        staff = reverse("admin:customer_contact", args=[self.boss.pk])
+        self.assertEqual(self.client.get(staff).status_code, 404)
+        User.objects.filter(pk=self.ana.pk).update(phone="", first_name="", last_name="")
+        answer = self.client.get(url)
+        self.assertNotContains(answer, "TEL")
+        self.assertContains(answer, f"FN:{self.ana.email}")
+        for user in (self.ana, User.objects.create_user("eva@example.com", is_staff=True)):
+            self.client.force_login(user)
+            self.assertNotEqual(self.client.get(url).status_code, 200)
+
     def test_staff_cannot_manage_staff(self):
         user = self.add_staff()
         self.assertEqual((user.is_staff, user.is_superuser), (True, False))
