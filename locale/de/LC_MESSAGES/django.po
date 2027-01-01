@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 21:17+0100\n"
+"POT-Creation-Date: 2027-01-01 22:36+0100\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1137,6 +1137,9 @@ msgstr "Verwaltung"
 msgid "Sign in"
 msgstr "Anmelden"
 
+msgid "Privacy"
+msgstr "Datenschutz"
+
 msgid "Language"
 msgstr "Sprache"
 
@@ -1197,3 +1200,96 @@ msgstr "Alle Zeiten"
 
 msgid "There is nothing to book yet. Please come back later."
 msgstr "Es gibt noch nichts zu buchen. Bitte schauen Sie später wieder vorbei."
+
+#, python-format
+msgid "This is what %(name)s stores when you book here, and why."
+msgstr "Das speichert %(name)s, wenn du hier buchst, und wozu."
+
+msgid "What is stored"
+msgstr "Was gespeichert wird"
+
+msgid ""
+"From your Google account: your name, your email address, the link to your "
+"profile picture and the number of the account. Never your password."
+msgstr ""
+"Aus deinem Google-Konto: dein Name, deine E-Mail-Adresse, der Link zu deinem "
+"Profilbild und die Nummer des Kontos. Niemals dein Passwort."
+
+msgid "Your appointments, with the notes you write and whether you came."
+msgstr "Deine Termine, mit deinen Notizen und ob du gekommen bist."
+
+msgid "Your language and the emails sent to you."
+msgstr "Deine Sprache und die E-Mails an dich."
+
+msgid "What it is used for"
+msgstr "Wofür es verwendet wird"
+
+msgid ""
+"Only to manage your appointments and to write to you about them. There is no "
+"advertising and no tracking, and your data is not sold."
+msgstr ""
+"Nur um deine Termine zu verwalten und dir dazu zu schreiben. Es gibt keine "
+"Werbung und kein Tracking, und deine Daten werden nicht verkauft."
+
+msgid "Who else receives it"
+msgstr "Wer es außerdem erhält"
+
+msgid ""
+"The service that delivers the emails. If the business has connected its "
+"Google calendar, Google also receives your name, your email address and the "
+"notes, because each appointment is added there."
+msgstr ""
+"Der Dienst, der die E-Mails zustellt. Wenn das Unternehmen seinen Google-"
+"Kalender verbunden hat, erhält auch Google deinen Namen, deine E-Mail-"
+"Adresse und die Notizen, weil jeder Termin dort eingetragen wird."
+
+msgid "Cookies"
+msgstr "Cookies"
+
+msgid ""
+"Only those needed to keep you signed in, to protect the forms and to "
+"remember your language."
+msgstr ""
+"Nur die nötigen, damit du angemeldet bleibst, Formulare geschützt sind und "
+"deine Sprache gemerkt wird."
+
+msgid "Your rights"
+msgstr "Deine Rechte"
+
+msgid ""
+"Your data is kept until it is deleted. You can ask to see it, correct it or "
+"have it deleted, and you can complain to the data protection authority of "
+"your country."
+msgstr ""
+"Deine Daten bleiben gespeichert, bis sie gelöscht werden. Du kannst "
+"verlangen, sie einzusehen, zu berichtigen oder löschen zu lassen, und dich "
+"bei der Datenschutzbehörde deines Landes beschweren."
+
+msgid "Write to:"
+msgstr "Schreib an:"
+
+msgid "The Google calendar of the business"
+msgstr "Der Google-Kalender des Unternehmens"
+
+msgid ""
+"This only concerns the person who connects a calendar in the administration. "
+"The site reads the list of calendars and the events of the chosen ones to "
+"know which times are taken, and adds, changes and removes the events of the "
+"appointments. It uses this for nothing else and gives it to nobody. Access "
+"ends when the connection is deleted in the administration or in the Google "
+"account."
+msgstr ""
+"Das betrifft nur die Person, die in der Verwaltung einen Kalender verbindet. "
+"Die Website liest die Liste der Kalender und die Ereignisse der "
+"ausgewählten, um belegte Zeiten zu kennen, und trägt die Termine ein, ändert "
+"und entfernt sie. Sie verwendet das für nichts anderes und gibt es niemandem "
+"weiter. Der Zugriff endet, wenn die Verbindung in der Verwaltung oder im "
+"Google-Konto gelöscht wird."
+
+msgid ""
+"The use of information received from Google follows its user data policy, "
+"including the limited use requirements:"
+msgstr ""
+"Die Verwendung der von Google erhaltenen Informationen entspricht dessen "
+"Richtlinie für Nutzerdaten, einschließlich der Anforderungen zur "
+"eingeschränkten Nutzung:"

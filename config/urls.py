@@ -11,6 +11,7 @@ urlpatterns = [
     path("book/<int:service_id>/confirm/", views.confirm, name="confirm"),
     path("appointments/", views.appointments, name="appointments"),
     path("appointments/<uuid:uid>/cancel/", views.cancel, name="cancel"),
+    path("privacy/", views.privacy, name="privacy"),
     path("accounts/", include("allauth.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
     path(

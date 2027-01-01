@@ -117,7 +117,8 @@ Sign-in and calendar use one OAuth client:
 
 1. In the [Google Cloud console](https://console.cloud.google.com) create a
    project and enable the **Google Calendar API**.
-2. Configure the consent screen and **publish the app**. In "Testing", Google ends
+2. Configure the consent screen, with `<SITE_URL>` as home page and
+   `<SITE_URL>/privacy/` as privacy policy, and **publish the app**. In "Testing", Google ends
    the calendar connection after 7 days.
 3. Create an OAuth client of type "Web application" with these redirect URIs:
    - `<SITE_URL>/accounts/google/login/callback/`
