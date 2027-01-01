@@ -60,9 +60,12 @@ run = [
   "uv run manage.py compilemessages --ignore=.venv",
 ]
 
-[tasks."docker:build"]
-description = "Build the Docker image"
-run = "docker compose --profile app build"
+[tasks."docker:update"]
+description = "Get the newest image and restart with it"
+run = [
+  "docker compose --profile app pull web worker",
+  "docker compose --profile app up -d",
+]
 
 [tasks."docker:up"]
 description = "Run everything in Docker"
