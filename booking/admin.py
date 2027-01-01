@@ -524,9 +524,9 @@ class CustomerForm(forms.ModelForm):
 class CustomerAdmin(EnabledUserLanguages, CancelsAppointments, ModelAdmin):
     form = CustomerForm
     ordering = ["-date_joined"]
-    list_display = ["name", "email", "visits", "no_shows", "approval", "blocked"]
+    list_display = ["name", "email", "phone", "visits", "no_shows", "approval", "blocked"]
     list_filter = ["requires_approval", "is_active"]
-    search_fields = ["email", "first_name", "last_name"]
+    search_fields = ["email", "first_name", "last_name", "phone"]
     change_form_outer_before_template = "admin/booking/customer_stats.html"
     change_form_outer_after_template = "admin/booking/customer_appointments.html"
 
@@ -548,6 +548,7 @@ class CustomerAdmin(EnabledUserLanguages, CancelsAppointments, ModelAdmin):
         fields = [
             "email",
             ("first_name", "last_name"),
+            "phone",
             "language",
             "requires_approval",
             "max_upcoming",
@@ -1170,7 +1171,12 @@ class AppointmentAdmin(ModelAdmin):
     list_filter = ["status", "no_show", "service", "room"]
     list_select_related = ["service", "room", "customer"]
     date_hierarchy = "start"
-    search_fields = ["customer__email", "customer__first_name", "customer__last_name"]
+    search_fields = [
+        "customer__email",
+        "customer__first_name",
+        "customer__last_name",
+        "customer__phone",
+    ]
     autocomplete_fields = ["customer"]
     readonly_fields = ["booked_on"]
     fields = [
@@ -1363,7 +1369,7 @@ class AppointmentAdmin(ModelAdmin):
         is_new = can_add and request.POST.get("who") == "new"
         new_customer = forms.modelform_factory(
             User,
-            fields=["first_name", "last_name", "email", "language"],
+            fields=["first_name", "last_name", "email", "phone", "language"],
             formfield_callback=partial(people.formfield_for_dbfield, request=request),
         )(
             request.POST if is_new else None,

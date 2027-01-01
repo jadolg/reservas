@@ -553,6 +553,8 @@ class CalendarTests(Base):
         self.assertEqual([c.args[0] for c in request.call_args_list], ["PUT"])
 
     def test_push(self, _post):
+        self.ana.phone = "+53 5540 2920"
+        self.ana.save()
         with patch("booking.gcal.requests.request", return_value=busy()):
             appointment = book(self.ana, self.service, at(9))
         answers = [response(404), response()]
@@ -560,7 +562,9 @@ class CalendarTests(Base):
             gcal.push_changes()
             gcal.push_changes()
         self.assertEqual([c.args[0] for c in request.call_args_list], ["PUT", "POST"])
-        self.assertEqual(request.call_args.kwargs["json"]["id"], appointment.uid.hex)
+        sent = request.call_args.kwargs["json"]
+        self.assertEqual(sent["id"], appointment.uid.hex)
+        self.assertIn("+53 5540 2920", sent["description"])
 
         appointment.status = "cancelled"
         appointment.save()
@@ -708,10 +712,29 @@ class SiteTests(Base):
         self.assertEqual(self.client.get("/accounts/signup/").status_code, 404)
         self.assertNotContains(self.client.get(url), 'type="password"')
 
+    def test_phone_number_is_required(self):
+        self.client.force_login(self.ana)
+        for phone in ("", "12345", "call me", "+53 5540 2920 <b>"):
+            with self.subTest(phone):
+                page = self.client.post(self.confirm_url(), {"phone": phone})
+                self.assertEqual(list(page.context["form"].errors), ["phone"])
+        self.assertEqual(Appointment.objects.count(), 0)
+        phone = "+53 (5) 540-2920"
+        self.client.post(self.confirm_url(), {"phone": phone})
+        self.assertEqual(Appointment.objects.get().customer.phone, phone)
+        # Next time it is already there.
+        self.assertContains(self.client.get(self.confirm_url(at(10))), f'value="{phone}"')
+        self.client.force_login(self.boss)
+        self.assertContains(
+            self.client.get(reverse("admin:index"), {"day": MONDAY}), f"tel:{phone}"
+        )
+        customers = reverse("admin:booking_user_changelist")
+        self.assertContains(self.client.get(customers, {"q": "540-2920"}), self.ana.email)
+
     def test_book_and_cancel(self):
         self.client.force_login(self.ana)
         self.assertContains(self.client.get(self.confirm_url()), "Massage")
-        self.client.post(self.confirm_url(), {"notes": "<b>hi</b>"})
+        self.client.post(self.confirm_url(), {"phone": "123456", "notes": "<b>hi</b>"})
         appointment = Appointment.objects.get()
         self.assertContains(self.client.get(reverse("appointments")), "Confirmed")
         url = reverse("cancel", args=[appointment.uid])
@@ -1047,7 +1070,7 @@ class BookingLimitTests(Base):
         url = reverse("confirm", args=[self.service.pk])
         url += f"?start={quote(start.isoformat())}"
         opened = self.client.get(url, follow=True)
-        return opened, self.client.post(url, {"notes": ""}, follow=True)
+        return opened, self.client.post(url, {"phone": "123456"}, follow=True)
 
     def test_limit(self):
         # One made by the manager does not count, and neither do old ones.

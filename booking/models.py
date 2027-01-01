@@ -53,9 +53,19 @@ class UserManager(BaseUserManager):
         )
 
 
+# At least six digits, written in any of the usual ways.
+validate_phone = RegexValidator(
+    r"^\+?([ ()./-]*\d){6,}[ ()./-]*$", _("Enter a valid phone number.")
+)
+
+
 class User(AbstractUser):
     username = None
     email = models.EmailField(_("email address"), unique=True)
+    # Customers who book online have to enter it.
+    phone = models.CharField(
+        _("phone"), max_length=30, blank=True, validators=[validate_phone]
+    )
     language = models.CharField(
         _("language"),
         max_length=5,

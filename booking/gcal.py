@@ -257,6 +257,7 @@ def _push(connection, appointment):
                 None,
                 [
                     customer.email,
+                    customer.phone,
                     appointment.notes,
                     settings.SITE_URL
                     + reverse(
