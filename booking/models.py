@@ -33,6 +33,10 @@ def default_language():
     return settings.LANGUAGE_CODE
 
 
+def all_languages():
+    return [code for code, _name in settings.LANGUAGES]
+
+
 class UserManager(BaseUserManager):
     use_in_migrations = True
 
@@ -162,6 +166,15 @@ class Business(models.Model):
         blank=True,
         help_text=_("Shown to customers."),
     )
+    languages = ArrayField(
+        models.CharField(max_length=5),
+        verbose_name=_("languages"),
+        default=all_languages,
+        help_text=_(
+            "Of the site, the administration and the emails. Texts that you wrote in "
+            "other languages are kept."
+        ),
+    )
     # Empty only until the page of the business is saved for the first time.
     notify = models.ForeignKey(
         "Staff",
@@ -226,6 +239,17 @@ class Business(models.Model):
     class Meta:
         verbose_name = _("business")
         verbose_name_plural = _("business")
+
+    @property
+    def default_language(self):
+        return self.enabled_language(settings.LANGUAGE_CODE)
+
+    def enabled_language(self, code):
+        """The given language or, when it is disabled, the one to use instead."""
+        for language in (code, settings.LANGUAGE_CODE):
+            if language in self.languages:
+                return language
+        return self.languages[0]
 
     @property
     def recipient(self):

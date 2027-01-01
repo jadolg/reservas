@@ -53,7 +53,8 @@ The logo is in the `media` volume; keep the original file.
 Open `/admin/`. The overview lists what is missing: business details, rooms,
 services, working hours.
 
-- **Business**: what customers see, the booking rules and who of the staff gets the
+- **Business**: what customers see, the languages (English, Spanish and German; turn
+  off those that you do not need), the booking rules and who of the staff gets the
   emails about new bookings. They are written in the language of that person.
   Customers can have 3 upcoming appointments at a time; change it here for all or on
   the page of one customer.

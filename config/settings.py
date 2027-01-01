@@ -54,7 +54,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
+    "booking.middleware.EnabledLocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -192,7 +192,8 @@ UNFOLD = {
     "SITE_TITLE": _("Bookings"),
     "SITE_HEADER": _("Bookings"),
     "SITE_SYMBOL": "calendar_month",
-    "SHOW_LANGUAGES": True,
+    "SHOW_LANGUAGES": "booking.admin.show_languages",
+    "LANGUAGES": {"navigation": "booking.admin.languages"},
     "LOGIN": {"form": "booking.forms.StaffLoginForm"},
     "ACCOUNT": {
         "navigation": [

@@ -11,7 +11,7 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone, translation
 
-from .models import Appointment, CalendarConnection
+from .models import Appointment, Business, CalendarConnection
 from .notifications import notify_calendar_disconnected
 
 log = logging.getLogger(__name__)
@@ -293,10 +293,11 @@ def push_changes():
         _access_token(connection)
     except CalendarError:
         return
+    language = Business.get().default_language
     for pk in list(dirty.order_by("pk").values_list("pk", flat=True)):
         # The lock keeps a change made during the request from being marked as
         # synced.
-        with transaction.atomic(), translation.override(settings.LANGUAGE_CODE):
+        with transaction.atomic(), translation.override(language):
             appointment = (
                 dirty.select_for_update(skip_locked=True).filter(pk=pk).first()
             )

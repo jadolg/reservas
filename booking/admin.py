@@ -22,6 +22,7 @@ from django.utils.formats import date_format, localize
 from django.utils.html import format_html, format_html_join
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import mark_safe
+from django.utils.translation import get_language_info
 from django.utils.translation import gettext_lazy as _
 from modeltranslation.admin import TabbedTranslationAdmin
 from unfold.admin import ModelAdmin, StackedInline
@@ -49,6 +50,7 @@ from .models import (
     Staff,
     User,
     WorkingHours,
+    all_languages,
 )
 
 for model in (Group, EmailAddress, SocialAccount, SocialApp, SocialToken):
@@ -61,6 +63,14 @@ STATUS_COLORS = {
     Appointment.Status.CANCELLED: "danger",
     "no_show": "danger",
 }
+
+
+def languages(request):
+    return [get_language_info(code) for code in Business.get().languages]
+
+
+def show_languages(request):
+    return len(Business.get().languages) > 1
 
 
 # The badges of the menu, which are only shown when something has to be done.
@@ -146,12 +156,64 @@ def dashboard(request, context):
     return context
 
 
+class SelectAllWidget(UnfoldAdminCheckboxSelectMultipleWidget):
+    template_name = "booking/select_all.html"
+
+    class Media:
+        js = [forms.Script("booking/select-all.js", defer=True)]
+
+
+class BusinessForm(forms.ModelForm):
+    languages = forms.MultipleChoiceField(
+        label=_("Languages"),
+        help_text=Business._meta.get_field("languages").help_text,
+        choices=settings.LANGUAGES,
+        widget=SelectAllWidget,
+    )
+
+
+class EnabledUserLanguages:
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "language":
+            enabled = Business.get().languages
+            kwargs["choices"] = [c for c in settings.LANGUAGES if c[0] in enabled]
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
+
+class EnabledLanguages:
+    """Hides the texts in the languages that are disabled."""
+
+    def get_fieldsets(self, request, obj=None):
+        enabled = Business.get().languages
+        hidden = [
+            f"{field}_{code}"
+            for field in self.trans_opts.all_fields
+            for code in all_languages()
+            if code not in enabled
+        ]
+        return [
+            (title, {**options, "fields": [f for f in options["fields"] if f not in hidden]})
+            for title, options in super().get_fieldsets(request, obj)
+        ]
+
+
 @admin.register(Business)
-class BusinessAdmin(ModelAdmin, TabbedTranslationAdmin):
+class BusinessAdmin(EnabledLanguages, ModelAdmin, TabbedTranslationAdmin):
+    form = BusinessForm
     fieldsets = [
         (
             None,
-            {"fields": ["name", "logo", "description", "address", "phone", "email"]},
+            {
+                "fields": [
+                    "name",
+                    "logo",
+                    "description",
+                    "address",
+                    "phone",
+                    "email",
+                    "languages",
+                ]
+            },
         ),
         (
             _("Booking rules"),
@@ -183,13 +245,6 @@ class BusinessAdmin(ModelAdmin, TabbedTranslationAdmin):
 
     def changelist_view(self, request, extra_context=None):
         return redirect("admin:booking_business_change", Business.get().pk)
-
-
-class SelectAllWidget(UnfoldAdminCheckboxSelectMultipleWidget):
-    template_name = "booking/select_all.html"
-
-    class Media:
-        js = [forms.Script("booking/select-all.js", defer=True)]
 
 
 class RoomCheckboxes:
@@ -372,7 +427,7 @@ class CustomerForm(forms.ModelForm):
 
 
 @admin.register(User)
-class CustomerAdmin(CancelsAppointments, ModelAdmin):
+class CustomerAdmin(EnabledUserLanguages, CancelsAppointments, ModelAdmin):
     form = CustomerForm
     ordering = ["-date_joined"]
     list_display = ["name", "email", "visits", "no_shows", "approval", "blocked"]
@@ -512,7 +567,7 @@ def grant_staff_permissions(user):
 
 
 @admin.register(Staff)
-class StaffAdmin(BaseUserAdmin, ModelAdmin):
+class StaffAdmin(EnabledUserLanguages, BaseUserAdmin, ModelAdmin):
     form = UserChangeForm
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm
@@ -704,7 +759,7 @@ class RoomAdmin(RemovableAdmin, ModelAdmin):
 
 
 @admin.register(Service)
-class ServiceAdmin(RoomCheckboxes, RemovableAdmin, ModelAdmin, TabbedTranslationAdmin):
+class ServiceAdmin(EnabledLanguages, RoomCheckboxes, RemovableAdmin, ModelAdmin, TabbedTranslationAdmin):
     list_display = ["name", "duration", "price", "requires_approval", "active"]
     list_filter = ["active", "rooms"]
     fields = [
@@ -717,6 +772,13 @@ class ServiceAdmin(RoomCheckboxes, RemovableAdmin, ModelAdmin, TabbedTranslation
         "requests_hold_time",
         "active",
     ]
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        # modeltranslation only asks for the name in LANGUAGE_CODE.
+        if field := form.base_fields.get(f"name_{Business.get().default_language}"):
+            field.required = True
+        return form
 
     @admin.display(description=_("duration"), ordering="duration_minutes")
     def duration(self, service):
