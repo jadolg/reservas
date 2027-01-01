@@ -55,6 +55,8 @@ services, working hours.
 
 - **Business**: what customers see, the booking rules and who of the staff gets the
   emails about new bookings. They are written in the language of that person.
+  Customers can have 3 upcoming appointments at a time; change it here for all or on
+  the page of one customer.
 - **General hours**: for every room without hours of its own, which are on the page
   of the room. One entry can cover several days; add two for a lunch break.
 - **Special days**: holidays (no times) or different hours on certain dates, once or

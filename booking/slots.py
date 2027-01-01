@@ -5,11 +5,15 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from . import gcal
-from .models import Appointment, Business, SpecialDay, WorkingHours
+from .models import Appointment, Business, SpecialDay, User, WorkingHours
 from .notifications import notify_manager
 
 
 class SlotTaken(Exception):
+    pass
+
+
+class LimitReached(Exception):
     pass
 
 
@@ -107,10 +111,10 @@ def free_slots(service, first_day, last_day, fresh=False):
     return result
 
 
-def book(customer, service, start, notes=""):
-    """Reserve the first free room. Raises SlotTaken or gcal.CalendarError."""
-    day = timezone.localdate(start)
-    rooms = free_slots(service, day, day, fresh=True)[day].get(start, [])
+@transaction.atomic
+def _reserve(customer, service, start, notes, rooms):
+    # Locked, so that bookings sent at the same time cannot pass the limit together.
+    customer = User.objects.select_for_update().get(pk=customer.pk)
     status = Appointment.Status
     # Sent twice: a request that does not take the time would be stored twice.
     same = customer.appointments.filter(
@@ -118,6 +122,8 @@ def book(customer, service, start, notes=""):
     ).first()
     if same:
         return same
+    if customer.at_booking_limit:
+        raise LimitReached
     for room in rooms:
         try:
             with transaction.atomic():
@@ -127,6 +133,7 @@ def book(customer, service, start, notes=""):
                     room=room,
                     start=start,
                     notes=notes,
+                    booked_online=True,
                     status=status.PENDING
                     if service.requires_approval or customer.requires_approval
                     else status.CONFIRMED,
@@ -138,6 +145,15 @@ def book(customer, service, start, notes=""):
             # constraint refused it, so try the next room.
             continue
     raise SlotTaken
+
+
+def book(customer, service, start, notes=""):
+    """Reserve the first free room for a customer on the site.
+
+    Raises SlotTaken, LimitReached or gcal.CalendarError."""
+    day = timezone.localdate(start)
+    rooms = free_slots(service, day, day, fresh=True)[day].get(start, [])
+    return _reserve(customer, service, start, notes, rooms)
 
 
 def free_rooms(appointment):

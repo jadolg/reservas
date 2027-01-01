@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 12:51+0100\n"
+"POT-Creation-Date: 2027-01-01 19:19+0100\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -366,6 +366,12 @@ msgstr "Los correos se envían en este idioma."
 msgid "Every booking of this customer waits until you confirm it."
 msgstr "Todas las reservas de este cliente esperan hasta que las confirmes."
 
+msgid "maximum upcoming appointments"
+msgstr "máximo de citas próximas"
+
+msgid "Leave empty to use the limit of the business. 0 for no limit."
+msgstr "Déjalo vacío para usar el límite del negocio. 0 para no limitar."
+
 msgid "customer"
 msgstr "cliente"
 
@@ -448,6 +454,18 @@ msgstr "plazo de cancelación"
 
 msgid "Customers can cancel online until this many hours before."
 msgstr "Los clientes pueden cancelar en línea hasta estas horas antes."
+
+msgid "upcoming appointments per customer"
+msgstr "citas próximas por cliente"
+
+msgid ""
+"How many a customer can have booked online at the same time, requests "
+"included. 0 for no limit. Each customer can differ. Appointments that you "
+"create do not count."
+msgstr ""
+"Cuántas puede tener reservadas en línea un cliente a la vez, incluidas las "
+"solicitudes. 0 para no limitar. Cada cliente puede tener su propio límite. "
+"Las citas que creas tú no cuentan."
 
 msgid "requests reserve the time"
 msgstr "las solicitudes reservan la hora"
@@ -740,6 +758,14 @@ msgid ""
 msgstr ""
 "Ahora mismo no podemos consultar las horas libres. Inténtalo de nuevo en "
 "unos minutos."
+
+#, python-format
+msgid ""
+"Your limit of upcoming appointments is %(limit)s. Cancel one or contact us "
+"to book another."
+msgstr ""
+"Tu límite de citas próximas es %(limit)s. Cancela una o contáctanos para "
+"reservar otra."
 
 msgid "Morning"
 msgstr "Mañana"

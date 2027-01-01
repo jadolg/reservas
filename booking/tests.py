@@ -31,7 +31,7 @@ from .models import (
     WorkingHours,
 )
 from .notifications import send_due
-from .slots import SlotTaken, book, confirm, free_slots
+from .slots import LimitReached, SlotTaken, book, confirm, free_slots
 
 BERLIN = ZoneInfo("Europe/Berlin")
 # A Monday. "Now" is the Friday before.
@@ -857,6 +857,64 @@ class FreshInstallTests(Base):
         self.assertContains(page, reverse("account_logout"))
 
 
+class BookingLimitTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.assertEqual(self.business.max_upcoming, 3)
+        Business.objects.update(max_upcoming=2)
+        self.client.force_login(self.ana)
+        self.client.defaults["HTTP_ACCEPT_LANGUAGE"] = "es"
+
+    def confirm(self, start):
+        """Open the last page of a booking and send it."""
+        url = reverse("confirm", args=[self.service.pk])
+        url += f"?start={quote(start.isoformat())}"
+        opened = self.client.get(url, follow=True)
+        return opened, self.client.post(url, {"notes": ""}, follow=True)
+
+    def test_limit(self):
+        # One made by the manager does not count, and neither do old ones.
+        for start in (at(9), NOW - timedelta(days=1)):
+            Appointment.objects.create(
+                customer=self.ana, service=self.service, room=self.red, start=start
+            )
+        Appointment.objects.filter(start__lt=NOW).update(booked_online=True)
+        first = book(self.ana, self.service, at(10))
+        self.service.requires_approval = True
+        self.service.save()
+        opened, sent = self.confirm(at(11))
+        self.assertContains(opened, "Enviar solicitud")
+        self.assertContains(sent, "Solicitud enviada")
+
+        tuesday = at(9, day=MONDAY + timedelta(days=1))
+        with self.assertRaises(LimitReached):
+            book(self.ana, self.service, tuesday)
+        for page in self.confirm(tuesday):
+            self.assertRedirects(page, reverse("appointments"))
+            self.assertContains(page, "Tu límite de citas próximas es 2.")
+        self.assertEqual(self.ana.appointments.filter(booked_online=True).count(), 3)
+
+        # Other customers can book, and so can she after cancelling one.
+        eva = User.objects.create_user("eva@example.com")
+        book(eva, self.service, tuesday)
+        first.status = Appointment.Status.CANCELLED
+        first.save()
+        book(self.ana, self.service, at(10))
+
+    def test_more_for_a_trusted_customer(self):
+        self.ana.max_upcoming = 3
+        self.ana.save()
+        for hour in (9, 10, 11):
+            book(self.ana, self.service, at(hour))
+        tuesday = MONDAY + timedelta(days=1)
+        with self.assertRaises(LimitReached):
+            book(self.ana, self.service, at(9, day=tuesday))
+        self.ana.max_upcoming = 0
+        self.ana.save()
+        for hour in (9, 10, 11):
+            book(self.ana, self.service, at(hour, day=tuesday))
+
+
 class AdminTests(Base):
     def setUp(self):
         super().setUp()
@@ -904,6 +962,23 @@ class AdminTests(Base):
         )
         self.assertEqual(badges(), ["!", failed])
 
+    def test_limit_of_a_customer_goes_before_the_one_of_the_business(self):
+        for own, business, expected in (
+            (None, 3, 3), (None, 0, 0), (5, 3, 5), (1, 3, 1), (0, 3, 0), (2, 0, 2)
+        ):
+            with self.subTest(own=own, business=business):
+                Business.objects.update(max_upcoming=business)
+                self.ana.max_upcoming = own
+                self.assertEqual(self.ana.booking_limit, expected)
+        self.assertEqual(self.boss.booking_limit, 0)
+
+        url = reverse("admin:booking_user_change", args=[self.ana.pk])
+        data = {"email": self.ana.email, "language": "es", "is_active": "on"}
+        for value, stored in (("7", 7), ("0", 0), ("", None)):
+            self.client.post(url, {**data, "max_upcoming": value})
+            self.ana.refresh_from_db()
+            self.assertEqual(self.ana.max_upcoming, stored)
+
     def test_who_gets_the_new_bookings(self):
         eva = User.objects.create_user("eva@example.com", is_staff=True, language="es")
         url = reverse("admin:booking_business_change", args=[1])
@@ -917,6 +992,7 @@ class AdminTests(Base):
             "booking_notice_hours": 2,
             "booking_window_days": 60,
             "cancel_notice_hours": 24,
+            "max_upcoming": 3,
         }
         for wrong in ("", self.ana.pk):
             page = self.client.post(url, {**data, "notify": wrong})
