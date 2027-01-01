@@ -1,4 +1,10 @@
+{% load i18n unfold %}
 {% if stats %}
+<div class="flex flex-wrap gap-2 mb-4">
+  {% if original.phone %}{% component "unfold/components/button.html" with href="tel:"|add:original.phone variant="primary" %}<span class="material-symbols-outlined" aria-hidden="true">call</span>{{ original.phone }}{% endcomponent %}{% endif %}
+  {% url 'admin:customer_contact' original.pk as contact %}
+  {% component "unfold/components/button.html" with href=contact variant="default" %}<span class="material-symbols-outlined" aria-hidden="true">person_add</span>{% translate "Save contact" %}{% endcomponent %}
+</div>
 <dl class="stats">
   {% for label, value in stats %}<div><dt>{{ label }}</dt><dd class="text-important">{{ value|default_if_none:"–" }}</dd></div>{% endfor %}
 </dl>

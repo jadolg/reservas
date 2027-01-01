@@ -1,3 +1,4 @@
+import re
 import secrets
 from calendar import Calendar
 from collections import defaultdict
@@ -16,6 +17,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Count, DateField, Q, Sum, Value
 from django.db.models.functions import Greatest, TruncDate
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
@@ -24,7 +26,10 @@ from django.utils.dates import MONTHS
 from django.utils.dateparse import parse_datetime
 from django.utils.formats import date_format, localize, number_format
 from django.utils.html import format_html, format_html_join
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.http import (
+    content_disposition_header,
+    url_has_allowed_host_and_scheme,
+)
 from django.utils.safestring import mark_safe
 from django.utils.text import capfirst
 from django.utils.translation import get_language, get_language_info, gettext
@@ -602,6 +607,47 @@ class CustomerAdmin(EnabledUserLanguages, CancelsAppointments, ModelAdmin):
         if customer:
             extra_context = {**(extra_context or {}), **self._history(customer)}
         return super().change_view(request, object_id, form_url, extra_context)
+
+    def get_urls(self):
+        return [
+            path(
+                "<int:pk>/contact/",
+                self.admin_site.admin_view(self.contact),
+                name="customer_contact",
+            ),
+            *super().get_urls(),
+        ]
+
+    def contact(self, request, pk):
+        """A file that phones offer to add to the contacts."""
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        customer = self.get_object(request, pk)
+        if customer is None:
+            raise Http404
+
+        def escape(text):
+            return re.sub(r"([\\;,])", r"\\\1", " ".join(text.split()))
+
+        name = " ".join((customer.get_full_name() or customer.email).split())
+        lines = [
+            "BEGIN:VCARD",
+            "VERSION:3.0",
+            f"N:{escape(customer.last_name)};{escape(customer.first_name)};;;",
+            f"FN:{escape(name)}",
+            f"EMAIL:{escape(customer.email)}",
+            *([f"TEL;TYPE=CELL:{customer.phone}"] if customer.phone else []),
+            "END:VCARD",
+            "",
+        ]
+        # Not as an attachment: iPhones then show the contact right away.
+        return HttpResponse(
+            "\r\n".join(lines),
+            content_type="text/vcard; charset=utf-8",
+            headers={
+                "Content-Disposition": content_disposition_header(False, f"{name}.vcf")
+            },
+        )
 
     def _history(self, customer):
         now = timezone.now()
