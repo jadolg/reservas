@@ -1,6 +1,6 @@
 {% load i18n %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE }}">
-{# Email programs ignore stylesheets and variables: the colours are those of style.css. #}
+{# Email programs ignore stylesheets and variables: the other colours are those of style.css. #}
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +10,7 @@
 <body style="margin: 0; padding: 0; background: #f6f3f8;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f6f3f8"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width: 600px; color: #241228; font: 400 16px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; text-align: left; word-break: break-word;">
-  <tr><td bgcolor="#35163a" style="padding: 20px 24px;">
+  <tr><td bgcolor="{{ business.colors.0 }}" style="padding: 20px 24px;">
     <table role="presentation" cellpadding="0" cellspacing="0"><tr>
       {% if business.logo %}<td style="padding-right: 16px; vertical-align: middle;"><img src="cid:logo" alt="" height="56" style="display: block; width: auto; height: auto; max-width: 160px; max-height: 56px; border: 0;"></td>{% endif %}
       <td style="vertical-align: middle; line-height: 1.15;"><a href="{{ site_url }}" style="color: #ffffff; font-size: 24px; font-weight: 600; letter-spacing: -.025em; text-decoration: none;">{{ business.name }}</a></td>
@@ -33,15 +33,15 @@
       {% if appointment.notes %}{% translate "Notes" as notes %}{% include "booking/_email_row.html" with label=notes value=appointment.notes %}{% endif %}
     </table>
     {% endif %}
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 28px 0 0;"><tr><td bgcolor="#35163a" style="border-radius: 8px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 28px 0 0;"><tr><td bgcolor="{{ business.colors.0 }}" style="border-radius: 8px;">
       <a href="{{ url }}" style="display: inline-block; padding: 12px 20px; color: #ffffff; font-weight: 500; text-decoration: none;">{{ button }}</a>
     </td></tr></table>
   </td></tr>
-  <tr><td bgcolor="#35163a" style="padding: 20px 24px; color: #dccbe2; font-size: 14px;">
+  <tr><td bgcolor="{{ business.colors.0 }}" style="padding: 20px 24px; color: {{ business.colors.2 }}; font-size: 14px;">
     <strong style="color: #ffffff; font-weight: 600;">{{ business.name }}</strong>
     {% if business.address %}<br>{{ business.address }}{% endif %}
-    {% if business.phone %}<br><a href="tel:{{ business.phone }}" style="color: #dccbe2;">{{ business.phone }}</a>{% endif %}
-    {% if business.email %}<br><a href="mailto:{{ business.email }}" style="color: #dccbe2;">{{ business.email }}</a>{% endif %}
+    {% if business.phone %}<br><a href="tel:{{ business.phone }}" style="color: {{ business.colors.2 }};">{{ business.phone }}</a>{% endif %}
+    {% if business.email %}<br><a href="mailto:{{ business.email }}" style="color: {{ business.colors.2 }};">{{ business.email }}</a>{% endif %}
   </td></tr>
 </table>
 </td></tr></table>

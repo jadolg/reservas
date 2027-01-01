@@ -1,3 +1,4 @@
+import re
 import uuid
 from datetime import time, timedelta
 
@@ -138,6 +139,38 @@ def validate_logo_size(file):
         raise ValidationError(_("The file is too large. The limit is 2 MB."))
 
 
+DEFAULT_COLORS = ("#35163a", "#55295c", "#dccbe2")
+
+
+def mix(color, other, share):
+    channels = zip(bytes.fromhex(color[1:]), bytes.fromhex(other[1:]))
+    return "#" + bytes(round(a + (b - a) * share) for a, b in channels).hex()
+
+
+def colors_from(color):
+    """The colour, a lighter one to use beside it and a pale one for text on it."""
+    if color == DEFAULT_COLORS[0]:
+        return DEFAULT_COLORS
+    return color, mix(color, "#ffffff", 0.12), mix(color, "#ffffff", 0.92)
+
+
+def luminance(color):
+    channels = [c / 255 for c in bytes.fromhex(color[1:])]
+    red, green, blue = (
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
+    )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def validate_color(color):
+    if not re.fullmatch("#[0-9a-f]{6}", color):
+        raise ValidationError(_("Use a code such as #35163a."))
+    color, _light, pale = colors_from(color)
+    # The contrast that WCAG asks for.
+    if (luminance(pale) + 0.05) / (luminance(color) + 0.05) < 4.5:
+        raise ValidationError(_("Choose a darker colour: the text on it is white."))
+
+
 validate_currency = RegexValidator(r"^[A-Z]{3}$", _("Use a code such as EUR."))
 
 
@@ -155,6 +188,16 @@ class Business(models.Model):
         help_text=_(
             "PNG, JPG or WebP, up to 2 MB. It is shown on a dark background, so "
             "light colours on a transparent background work best."
+        ),
+    )
+    color = models.CharField(
+        _("colour"),
+        max_length=7,
+        default=DEFAULT_COLORS[0],
+        validators=[validate_color],
+        help_text=_(
+            "Of the site, the administration and the emails. It has to be dark, "
+            "because the text on it is white. Leave it empty for the original colour."
         ),
     )
     description = models.TextField(
@@ -251,6 +294,10 @@ class Business(models.Model):
             if language in self.languages:
                 return language
         return self.languages[0]
+
+    @property
+    def colors(self):
+        return colors_from(self.color)
 
     @property
     def recipient(self):

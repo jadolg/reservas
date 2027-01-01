@@ -26,6 +26,7 @@ from django.utils.formats import date_format, localize, number_format
 from django.utils.html import format_html, format_html_join
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import mark_safe
+from django.utils.text import capfirst
 from django.utils.translation import get_language, get_language_info, gettext
 from django.utils.translation import gettext_lazy as _
 from modeltranslation.admin import TabbedTranslationAdmin
@@ -34,6 +35,7 @@ from unfold.decorators import action, display
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 from unfold.widgets import (
     UnfoldAdminCheckboxSelectMultipleWidget,
+    UnfoldAdminColorInputWidget,
     UnfoldAdminRadioSelectWidget,
     UnfoldAdminSelectWidget,
     UnfoldAdminTextareaWidget,
@@ -52,6 +54,7 @@ from .slots import (
     room_to_confirm,
 )
 from .models import (
+    DEFAULT_COLORS,
     Appointment,
     Business,
     CalendarConnection,
@@ -63,6 +66,8 @@ from .models import (
     User,
     WorkingHours,
     all_languages,
+    luminance,
+    mix,
 )
 
 for model in (Group, EmailAddress, SocialAccount, SocialApp, SocialToken):
@@ -79,6 +84,38 @@ STATUS_COLORS = {
 
 def languages(request):
     return [get_language_info(code) for code in Business.get().languages]
+
+
+DEFAULT_SHADES = {
+    "50": "#f9f5fa",
+    "100": "#f0e6f2",
+    "200": "#dfcbe4",
+    "300": "#c5a3cd",
+    "400": "#a476ae",
+    "500": "#81508b",
+    "600": "#5f2f67",
+    "700": "#4c2453",
+    "800": "#3f1d45",
+    "900": "#35163a",
+    "950": "#1f0b23",
+}
+
+
+def shades(_request):
+    """The shades of the admin that fit the colour of the business."""
+    color = Business.get().color
+    if color == DEFAULT_COLORS[0]:
+        # A copy, because unfold changes it.
+        return dict(DEFAULT_SHADES)
+    # The darkest colours would disappear in the dark mode.
+    while luminance(color) < 0.045:
+        color = mix(color, "#ffffff", 0.05)
+    light = {"50": 0.95, "100": 0.88, "200": 0.74, "300": 0.56, "400": 0.45, "500": 0.3}
+    dark = {"600": 0, "700": 0.2, "800": 0.34, "900": 0.45, "950": 0.67}
+    return {
+        **{name: mix(color, "#ffffff", share) for name, share in light.items()},
+        **{name: mix(color, "#000000", share) for name, share in dark.items()},
+    }
 
 
 def show_languages(request):
@@ -217,6 +254,15 @@ class BusinessForm(forms.ModelForm):
         choices=settings.LANGUAGES,
         widget=SelectAllWidget,
     )
+    color = forms.CharField(
+        label=capfirst(Business._meta.get_field("color").verbose_name),
+        help_text=Business._meta.get_field("color").help_text,
+        required=False,
+        widget=UnfoldAdminColorInputWidget,
+    )
+
+    def clean_color(self):
+        return self.cleaned_data["color"].lower() or DEFAULT_COLORS[0]
 
 
 class EnabledUserLanguages:
@@ -254,6 +300,7 @@ class BusinessAdmin(EnabledLanguages, ModelAdmin, TabbedTranslationAdmin):
                 "fields": [
                     "name",
                     "logo",
+                    "color",
                     "description",
                     "address",
                     "phone",

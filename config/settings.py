@@ -224,21 +224,7 @@ UNFOLD = {
     "BORDER_RADIUS": "6px",
     "STYLES": [lambda request: static("booking/admin.css")],
     "SCRIPTS": [lambda request: static("booking/list-labels.js")],
-    "COLORS": {
-        "primary": {
-            "50": "#f9f5fa",
-            "100": "#f0e6f2",
-            "200": "#dfcbe4",
-            "300": "#c5a3cd",
-            "400": "#a476ae",
-            "500": "#81508b",
-            "600": "#5f2f67",
-            "700": "#4c2453",
-            "800": "#3f1d45",
-            "900": "#35163a",
-            "950": "#1f0b23",
-        }
-    },
+    "COLORS": {"primary": "booking.admin.shades"},
     "SIDEBAR": {
         "navigation": [
             {
