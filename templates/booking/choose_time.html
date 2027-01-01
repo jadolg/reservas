@@ -6,7 +6,7 @@
   <div class="choice">
     <h1 class="display">{{ service.name }}</h1>
     {% if service.description %}{{ service.description|linebreaks }}{% endif %}
-    <p class="pair"><span>{{ service.duration }}</span> <span>{{ service.price|floatformat:2 }} {{ business.currency }}</span></p>
+    <p class="pair"><span>{{ service.duration }}</span> <span>{{ service.price|floatformat:2 }} {{ service.price_currency }}</span></p>
     <p><a href="{% url 'home' %}">{% translate "Choose another service" %}</a></p>
   </div>
 {% endblock %}
