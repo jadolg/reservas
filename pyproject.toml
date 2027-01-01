@@ -2,6 +2,7 @@
 name = "reservas"
 version = "0.1.0"
 description = "Appointment booking for small businesses"
+license = "GPL-3.0-only"
 requires-python = ">=3.14"
 dependencies = [
     # django-prometheus 2.5 does not support Django 6.1 yet

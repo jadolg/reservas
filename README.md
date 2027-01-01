@@ -134,3 +134,8 @@ the Prometheus configuration). It covers the web container, not the worker.
 
 Edit `locale/*/LC_MESSAGES/django.po` and run `mise run messages` (needs gettext).
 Missing texts of the admin itself are in `locale_unfold`. Names and descriptions of services are translated in the admin.
+
+## License
+
+Copyright (c) 2027 Jorge Alberto Díaz Orozco. Licensed under the
+[GNU General Public License v3.0](LICENSE), without any warranty.
