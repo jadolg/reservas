@@ -37,6 +37,8 @@
 .timeline .booked:hover { text-decoration: underline; }
 .agenda section { border: 1px solid var(--line); border-radius: 6px; }
 .agenda section > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding: .75rem 1rem; }
+.agenda .revenue > header { align-items: center; }
+.agenda .revenue b { font-size: 1.25rem; font-weight: 600; letter-spacing: -.01em; }
 .agenda section.waiting { border-color: var(--color-primary-600); }
 .agenda section > p, .agenda li { padding: .75rem 1rem; border-top: 1px solid var(--line); }
 .agenda li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: .25rem 1rem; scroll-margin-top: 5rem; }

@@ -1,5 +1,6 @@
 import secrets
 from datetime import date, timedelta
+from decimal import Decimal
 
 from allauth.account.models import EmailAddress
 from allauth.socialaccount.models import SocialAccount, SocialApp, SocialToken
@@ -98,6 +99,12 @@ def failed_messages(request):
     )
 
 
+def total_price(appointments):
+    """For example "120.00 EUR, 50.00 USD". Nothing is converted."""
+    totals = appointments.order_by("currency").values("currency").annotate(Sum("price"))
+    return ", ".join(f"{localize(t['price__sum'])} {t['currency']}" for t in totals)
+
+
 def dashboard(request, context):
     if not request.user.has_perm("booking.view_appointment"):
         return context
@@ -148,6 +155,19 @@ def dashboard(request, context):
         upcoming=rows.filter(
             status="confirmed", start__gt=now, start__date__gt=day
         ).order_by("start")[:5],
+        # Only for administrators: what the business earns is not for all the staff.
+        revenue=request.user.is_superuser
+        and (
+            total_price(
+                rows.filter(
+                    status="confirmed",
+                    no_show=False,
+                    start__year=day.year,
+                    start__month=day.month,
+                )
+            )
+            or f"{localize(Decimal('0.00'))} {business.currency}"
+        ),
         steps=steps,
         setup_done=all(done for _title, _url, done in steps),
         calendar=calendar,
@@ -514,7 +534,6 @@ class CustomerAdmin(EnabledUserLanguages, CancelsAppointments, ModelAdmin):
         confirmed = rows.filter(status=Appointment.Status.CONFIRMED)
         visits = confirmed.filter(end__lt=now, no_show=False)
         upcoming = rows.filter(status__in=Appointment.ACTIVE, end__gte=now)
-        spent = visits.order_by("currency").values("currency").annotate(Sum("price"))
         last = visits.order_by("-start").first()
         return {
             "now": now,
@@ -526,13 +545,7 @@ class CustomerAdmin(EnabledUserLanguages, CancelsAppointments, ModelAdmin):
                 (_("No-shows"), confirmed.filter(no_show=True).count()),
                 (_("Cancellations"), rows.filter(status="cancelled").count()),
                 (_("Rejections"), rows.filter(status="declined").count()),
-                (
-                    _("Spent"),
-                    ", ".join(
-                        f"{localize(row['price__sum'])} {row['currency']}" for row in spent
-                    )
-                    or "–",
-                ),
+                (_("Spent"), total_price(visits) or "–"),
                 (_("Last visit"), last and short_date(last.start)),
                 (_("Customer since"), short_date(customer.date_joined)),
             ],
