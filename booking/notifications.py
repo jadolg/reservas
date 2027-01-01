@@ -49,11 +49,12 @@ MANAGER_MESSAGES = {
 
 
 def _queue(appointment, to, language, message, button, path):
-    with translation.override(language):
+    business = Business.get()
+    with translation.override(business.enabled_language(language)):
         subject, intro = message
         context = {
             "appointment": appointment,
-            "business": Business.get(),
+            "business": business,
             "subject": subject,
             "intro": intro,
             "button": button,

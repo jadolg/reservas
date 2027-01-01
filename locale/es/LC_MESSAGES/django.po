@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 19:19+0100\n"
+"POT-Creation-Date: 2027-01-01 19:30+0100\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,6 +22,9 @@ msgstr "Define tu horario"
 
 msgid "Overview"
 msgstr "Resumen"
+
+msgid "Languages"
+msgstr "Idiomas"
 
 msgid "Booking rules"
 msgstr "Reglas de reserva"
@@ -414,6 +417,16 @@ msgstr "correo electrónico"
 
 msgid "Shown to customers."
 msgstr "Visible para los clientes."
+
+msgid "languages"
+msgstr "idiomas"
+
+msgid ""
+"Of the site, the administration and the emails. Texts that you wrote in "
+"other languages are kept."
+msgstr ""
+"Del sitio, la administración y los correos. Los textos que escribiste en "
+"otros idiomas se conservan."
 
 msgid "new bookings go to"
 msgstr "avisar de las reservas a"

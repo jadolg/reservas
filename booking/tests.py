@@ -857,6 +857,79 @@ class FreshInstallTests(Base):
         self.assertContains(page, reverse("account_logout"))
 
 
+class LanguageTests(Base):
+    def enable(self, *languages):
+        Business.objects.update(languages=languages)
+
+    def language_of(self, accepted, **extra):
+        page = self.client.get("/", headers={"accept-language": accepted}, **extra)
+        return re.search(r'<html lang="(\w+)"', page.content.decode())[1]
+
+    def test_site_only_uses_the_enabled_ones(self):
+        self.assertEqual(self.language_of("de"), "de")
+        self.assertContains(self.client.get("/"), 'class="languages"')
+        self.enable("es", "de")
+        self.assertEqual(self.language_of("en-US,en;q=0.9,de-AT;q=0.8"), "de")
+        self.assertEqual(self.language_of("fr"), "es")
+        self.enable("es")
+        # Also for those who chose another one before.
+        self.client.post(reverse("set_language"), {"language": "de", "next": "/"})
+        self.assertEqual(self.language_of("de"), "es")
+        self.assertNotContains(self.client.get("/"), 'class="languages"')
+        self.client.force_login(self.boss)
+        index = self.client.get(reverse("admin:index"))
+        self.assertContains(index, "Resumen")
+        self.assertNotContains(index, reverse("set_language"))
+
+    def test_emails_only_use_the_enabled_ones(self):
+        self.enable("es")
+        self.ana.language = self.boss.language = "de"
+        self.ana.save()
+        self.boss.save()
+        book(self.ana, self.service, at(9))
+        mails = Notification.objects.values_list("subject", flat=True)
+        self.assertEqual(set(mails), {"Tu cita está confirmada", "Nueva reserva"})
+
+    def test_admin_only_asks_for_the_enabled_ones(self):
+        self.client.force_login(self.boss)
+        self.service.name_de = "Massage (de)"
+        self.service.save()
+        url = reverse("admin:booking_business_change", args=[1])
+        form = self.client.get(url).context["adminform"].form
+        self.assertEqual(form["languages"].value(), ["en", "es", "de"])
+        data = {
+            name: form[name].value()
+            for name in form.fields
+            if name != "logo" and form[name].value() is not None
+        }
+        page = self.client.post(url, {**data, "languages": []})
+        self.assertEqual(list(page.context["adminform"].form.errors), ["languages"])
+        self.assertEqual(self.client.post(url, {**data, "languages": ["es"]}).status_code, 302)
+        self.assertEqual(Business.get().languages, ["es"])
+
+        add = reverse("admin:booking_service_add")
+        fields = self.client.get(add).context["adminform"].form.fields
+        self.assertIn("name_es", fields)
+        self.assertFalse({"name_en", "name_de", "description_de"} & set(fields))
+        service = {"duration_minutes": 30, "price": 10, "rooms": [self.red.pk]}
+        page = self.client.post(add, {**service, "name_es": ""})
+        self.assertEqual(list(page.context["adminform"].form.errors), ["name_es"])
+        self.assertEqual(self.client.post(add, {**service, "name_es": "Fotos"}).status_code, 302)
+        self.assertContains(self.client.get(reverse("admin:booking_service_changelist")), "Fotos")
+
+        # The texts in the other languages stay.
+        change = reverse("admin:booking_service_change", args=[self.service.pk])
+        self.client.post(change, {**service, "name_es": "Masaje nuevo"})
+        self.service.refresh_from_db()
+        names = self.service.name_en, self.service.name_es, self.service.name_de
+        self.assertEqual(names, ("Massage", "Masaje nuevo", "Massage (de)"))
+
+        for name, person in (("user", self.ana), ("staff", self.boss)):
+            page = self.client.get(reverse(f"admin:booking_{name}_change", args=[person.pk]))
+            choices = page.context["adminform"].form.fields["language"].choices
+            self.assertEqual([code for code, _name in choices], ["es"])
+
+
 class BookingLimitTests(Base):
     def setUp(self):
         super().setUp()
@@ -993,6 +1066,7 @@ class AdminTests(Base):
             "booking_window_days": 60,
             "cancel_notice_hours": 24,
             "max_upcoming": 3,
+            "languages": ["en", "es", "de"],
         }
         for wrong in ("", self.ana.pk):
             page = self.client.post(url, {**data, "notify": wrong})
