@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#35163a">
+  <meta name="theme-color" content="{{ business.color }}">
   <title>{% block head_title %}{% endblock %} · {{ business.name }}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'booking/favicon.svg' %}">
   <link rel="apple-touch-icon" href="{% static 'booking/touch-icon.png' %}">
   <link rel="stylesheet" href="{% static 'booking/style.css' %}">
+  <style>:root { --brand: {{ business.colors.0 }}; --brand-light: {{ business.colors.1 }}; --brand-pale: {{ business.colors.2 }}; }</style>
 </head>
 <body>
   <a class="skip" href="#content">{% translate "Skip to content" %}</a>

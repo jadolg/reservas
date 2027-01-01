@@ -1410,6 +1410,49 @@ class AdminTests(Base):
         self.assertEqual(appointment.status, "declined")
         self.assertNotIn("Reason", Notification.objects.get().body)
 
+    def test_color(self):
+        self.assertContains(self.client.get(reverse("privacy")), "--brand: #35163a;")
+        for color, valid in (
+            ("#141414", True),
+            ("#0f5c56", True),
+            ("#e3f06b", False),
+            ("#35163a;}", False),
+        ):
+            self.business.color = color
+            with self.subTest(color):
+                if valid:
+                    self.business.full_clean(exclude=["notify"])
+                else:
+                    with self.assertRaises(ValidationError) as error:
+                        self.business.full_clean(exclude=["notify"])
+                    self.assertIn("color", error.exception.message_dict)
+        self.business.color = "#141414"
+        self.business.save()
+        self.assertContains(self.client.get(reverse("privacy")), "--brand: #141414;")
+        book(self.ana, self.service, at(9))
+        html = Notification.objects.first().html
+        self.assertIn('bgcolor="#141414"', html)
+        self.assertNotIn("#35163a", html)
+
+        self.client.force_login(self.boss)
+        url = reverse("admin:booking_business_change", args=[1])
+        form = self.client.get(url).context["adminform"].form
+        data = {
+            name: form[name].value()
+            for name in form.fields
+            if name != "logo" and form[name].value() is not None
+        }
+        for given, saved, button in (
+            ("#0F5C56", "#0f5c56", "rgb(15, 92, 86)"),
+            ("#000000", "#000000", "rgb(67, 67, 67)"),
+            ("", "#35163a", "rgb(95, 47, 103)"),
+        ):
+            self.client.post(url, {**data, "color": given})
+            self.assertEqual(Business.get().color, saved)
+            self.assertContains(self.client.get(url), f"--color-primary-600: {button};")
+        page = self.client.post(url, {**data, "color": "#ffffff"})
+        self.assertEqual(list(page.context["adminform"].form.errors), ["color"])
+
     def test_logo(self):
         url = reverse("admin:booking_business_change", args=[1])
         page = self.client.get(url)

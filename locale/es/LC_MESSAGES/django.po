@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 22:54+0100\n"
+"POT-Creation-Date: 2027-01-01 23:44+0100\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -438,6 +438,12 @@ msgstr "personal"
 msgid "The file is too large. The limit is 2 MB."
 msgstr "El archivo es demasiado grande. El límite son 2 MB."
 
+msgid "Use a code such as #35163a."
+msgstr "Usa un código como #35163a."
+
+msgid "Choose a darker colour: the text on it is white."
+msgstr "Elige un color más oscuro: el texto que lleva encima es blanco."
+
 msgid "Use a code such as EUR."
 msgstr "Usa un código como EUR."
 
@@ -450,6 +456,16 @@ msgid ""
 msgstr ""
 "PNG, JPG o WebP, hasta 2 MB. Se muestra sobre un fondo oscuro, así que "
 "funcionan mejor los colores claros con fondo transparente."
+
+msgid "colour"
+msgstr "color"
+
+msgid ""
+"Of the site, the administration and the emails. It has to be dark, because "
+"the text on it is white. Leave it empty for the original colour."
+msgstr ""
+"Del sitio, la administración y los correos. Tiene que ser oscuro, porque el "
+"texto que lleva encima es blanco. Déjalo vacío para usar el color original."
 
 msgid "description"
 msgstr "descripción"
